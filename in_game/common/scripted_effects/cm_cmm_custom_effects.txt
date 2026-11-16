@@ -326,8 +326,12 @@ cm_apply_priority_desired_item = {
 # The Auto-Expand Buildings and Auto-Expand R.G.O. cards drive this mod's own features instead,
 # so nothing else can turn these off once a save carries them enabled. Scope: country
 cm_suppress_engine_automation = {
-	set_automated_system = { system = expandbuildings activate = no }
-	set_automated_system = { system = expandrgo activate = no }
+	if = { limit = { is_system_automated = expandbuildings }
+		set_automated_system = { system = expandbuildings activate = no }
+	}
+	if = { limit = { is_system_automated = expandrgo }
+		set_automated_system = { system = expandrgo activate = no }
+	}
 }
 
 # Rebuild all lookup tables from CMM list field data.

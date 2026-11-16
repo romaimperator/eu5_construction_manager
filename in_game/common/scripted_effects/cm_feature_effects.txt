@@ -635,6 +635,8 @@ cm_run_auto_food = {
 cm_run_auto_urbanize = {
 	if = {
 		limit = { exists = var:cm_urbanize_town_to_city }
+		# The loop limit's discount check reads scope:cm_building_type, which an earlier feature may have left set.
+		building_type:cm_upgrade_town_to_city_building = { save_scope_as = cm_building_type }
 		ordered_owned_location = {
 			order_by = max_control
 			max = cm_max_guess_at_number_of_locations
@@ -646,6 +648,7 @@ cm_run_auto_urbanize = {
 	}
 	if = {
 		limit = { exists = var:cm_urbanize_rural_to_town }
+		building_type:cm_upgrade_rural_to_town_building = { save_scope_as = cm_building_type }
 		ordered_owned_location = {
 			order_by = max_control
 			max = cm_max_guess_at_number_of_locations

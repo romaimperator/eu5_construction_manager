@@ -3,6 +3,16 @@
 		cm_unified_auto_expand
 		cm_update_all_list_visibility
 		cm_monthly_auto_town_rights
+		cm_monthly_suppress_engine_automation
+	}
+}
+
+# The Automation panel's category toggle can switch the engine's own auto-expand systems
+# back on mid-session; they would then expand vanilla-marked buildings and RGOs outside
+# this mod's settings.
+cm_monthly_suppress_engine_automation = {
+	effect = {
+		cm_suppress_engine_automation = yes
 	}
 }
 
