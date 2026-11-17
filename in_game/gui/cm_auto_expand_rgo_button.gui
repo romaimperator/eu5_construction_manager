@@ -385,6 +385,18 @@ template cm_RGO_Autoexpand_Tooltip {
 						}
 					}
 					cm_tooltip_row = {
+						visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.GetVariable('cm_expand_max_per_good').GetValue, '(CFixedPoint)0')]"
+						blockoverride "yes_visible" {
+							visible = "[GetScriptedGui('cm_rgo_output_cap_shown').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('cm_country', GetPlayer.MakeScope).End)]"
+						}
+						blockoverride "no_visible" {
+							visible = "[Not(GetScriptedGui('cm_rgo_output_cap_shown').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('cm_country', GetPlayer.MakeScope).End))]"
+						}
+						blockoverride "row_text" {
+							text = "CM_AUTO_EXPAND_REQ_RGO_OUTPUT_CAP"
+						}
+					}
+					cm_tooltip_row = {
 						visible = "[Not(GetScriptedGui('cm_is_there_enough_gold_available').IsShown(GuiScope.AddScope('cm_location', Location.MakeScope).AddScope('cm_country', GetPlayer.MakeScope).End))]"
 						using = cm_tooltip_row_is_odd
 						blockoverride "yes_visible" {

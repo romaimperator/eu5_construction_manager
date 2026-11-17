@@ -7,6 +7,55 @@ cm_get_minimum_gold = {
 	}
 }
 
+# Tax income and profit per level that the auto-expand buildings metric gate judges. With
+# Judge Projected Profit on, they are cut by scope:cm_profit_drop, the engine's estimated
+# 6-month profitability change from one more level. The change is applied as a loss whatever
+# its sign, so the projection can only tighten the gate.
+# Expects scopes: country, income or profit, and optionally profit_drop.
+cm_gate_income = {
+	value = scope:cm_income
+	if = {
+		limit = { cm_expand_uses_projected_profit = yes }
+		subtract = cm_projected_income_loss
+	}
+}
+cm_gate_profit = {
+	value = scope:cm_profit
+	if = {
+		limit = { cm_expand_uses_projected_profit = yes }
+		subtract = cm_projected_profit_loss
+	}
+}
+
+# Magnitude of profit_drop x income, without an abs operator.
+cm_projected_income_loss = {
+	value = scope:cm_profit_drop
+	multiply = scope:cm_income
+	if = {
+		limit = {
+			OR = {
+				AND = { scope:cm_profit_drop < 0 scope:cm_income > 0 }
+				AND = { scope:cm_profit_drop > 0 scope:cm_income < 0 }
+			}
+		}
+		multiply = -1
+	}
+}
+# Magnitude of profit_drop x profit, without an abs operator.
+cm_projected_profit_loss = {
+	value = scope:cm_profit_drop
+	multiply = scope:cm_profit
+	if = {
+		limit = {
+			OR = {
+				AND = { scope:cm_profit_drop < 0 scope:cm_profit > 0 }
+				AND = { scope:cm_profit_drop > 0 scope:cm_profit < 0 }
+			}
+		}
+		multiply = -1
+	}
+}
+
 cm_p_building_age_1_traditions_cost_modifier = {
 	value = modifier:p_building_age_1_traditions_cost_modifier
 }

@@ -104,6 +104,15 @@ cm_rgo_metric_gate_shown = {
 	}
 }
 
+# Tooltip/visibility wrapper for the RGO same-good cap.
+# Root is location
+# Expects scopes: country
+cm_rgo_output_cap_shown = {
+	is_shown = {
+		cm_rgo_output_cap_passes = yes
+	}
+}
+
 # Root is the country.
 # True when the RGO auto-expand feature is enabled in the country's priority list.
 cm_is_auto_expand_rgos_feature_enabled = {

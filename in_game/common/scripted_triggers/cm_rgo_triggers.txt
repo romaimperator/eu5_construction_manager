@@ -20,8 +20,18 @@ cm_is_able_to_auto_expand_rgo = {
 		cm_is_rgo_under_construction = no
 		cm_check_country_gold_above = { threshold = cm_expected_gold_available_for_rgo_auto_expand }
 		cm_rgo_metric_gate_passes = yes
+		cm_rgo_output_cap_passes = yes
 		cm_rgo_meets_minimum_discount = { threshold = cm_get_min_discount_for_auto_expand_rgos }
 		cm_market_has_construction_goods_for_rgo = yes
+	}
+}
+
+# Root is the location. Expects scope:cm_country. Same-good cap for RGO expansion, counting
+# the location's raw material like cm_gui_output_cap_passes counts a building's output good.
+cm_rgo_output_cap_passes = {
+	OR = {
+		cm_market_output_cap_active = no
+		cm_get_market_rgo_output_count < scope:cm_country.var:cm_expand_max_per_good
 	}
 }
 

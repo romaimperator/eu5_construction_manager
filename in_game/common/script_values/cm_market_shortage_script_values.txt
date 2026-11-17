@@ -467,3 +467,45 @@ cm_market_books_disp_supply = {
 cm_market_paper_disp_supply = {
   value = "scope:cm_location.market.goods_supply_in_market(goods:paper)"
 }
+
+# Root is a location. Expects scope:cm_output_good. Levels of that good in the location's
+# market from the per-cycle output counts: this country's levels under construction when the
+# cycle started plus those approved since. The counts sit on the market center location.
+cm_get_market_output_count_for_good = {
+  value = 0
+  market = {
+    location = {
+      if = {
+        limit = {
+          has_variable_map = cm_q_output_count
+          is_key_in_variable_map = { name = cm_q_output_count target = scope:cm_output_good }
+        }
+        add = "variable_map(cm_q_output_count|scope:cm_output_good)"
+      }
+    }
+  }
+}
+
+# Root is a location. Expects scope:cm_building_type. Market output count for the type's
+# output good; 0 for types without one.
+cm_get_market_output_count = {
+  value = 0
+  if = {
+    limit = {
+      has_global_variable_map = cm_building_type_to_produced_good
+      is_key_in_global_variable_map = { name = cm_building_type_to_produced_good target = scope:cm_building_type }
+    }
+    "global_variable_map(cm_building_type_to_produced_good|scope:cm_building_type)" = { save_temporary_scope_as = cm_output_good }
+    add = cm_get_market_output_count_for_good
+  }
+}
+
+# Root is a location. Market output count for the location's RGO raw material.
+cm_get_market_rgo_output_count = {
+  value = 0
+  if = {
+    limit = { exists = raw_material }
+    raw_material = { save_temporary_scope_as = cm_output_good }
+    add = cm_get_market_output_count_for_good
+  }
+}

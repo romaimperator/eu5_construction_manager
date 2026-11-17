@@ -84,6 +84,36 @@ cm_register_cmf_mod = {
 		alias = cm_expand_max_risk
 	}
 
+	# Judge the auto-expand buildings metric on the engine's 6-month projection after one more level.
+	cmm_register_bool_setting = {
+		mod_id = cm
+		setting_id = expand_projected_profit
+		tab_id = settings
+		group_id = priority_list
+		default_value = 1
+	}
+	cmm_sync_bool_alias = {
+		setting = cm__expand_projected_profit
+		alias = cm_expand_projected_profit
+	}
+
+	# Per market and output good, the most levels under construction or approved this cycle
+	# that auto-expand buildings and RGOs will add to; 0 turns the cap off.
+	cmm_register_slider_setting = {
+		mod_id = cm
+		setting_id = expand_max_per_good
+		tab_id = settings
+		group_id = priority_list
+		default_value = 2
+		min_value = 0
+		max_value = 20
+		step_value = 1
+	}
+	cmm_sync_setting_alias = {
+		setting = cm__expand_max_per_good
+		alias = cm_expand_max_per_good
+	}
+
 	cmm_register_slider_setting = {
 		mod_id = cm
 		setting_id = minimum_gold
@@ -758,6 +788,18 @@ cm_handle_cmf_callback = {
 			cmm_sync_setting_alias = {
 				setting = cm__expand_max_risk
 				alias = cm_expand_max_risk
+			}
+		}
+		flag:cm__expand_projected_profit = {
+			cmm_sync_bool_alias = {
+				setting = cm__expand_projected_profit
+				alias = cm_expand_projected_profit
+			}
+		}
+		flag:cm__expand_max_per_good = {
+			cmm_sync_setting_alias = {
+				setting = cm__expand_max_per_good
+				alias = cm_expand_max_per_good
 			}
 		}
 		# Auto Urbanize (auto_urbanize) Tab

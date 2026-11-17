@@ -45,6 +45,7 @@ cm_check_for_auto_expand_when_upgrading_building = {
 # Called from the construct queue window to approve a building upgrade for the engine-action fire pass.
 # Root = location, scope:cm_old_building_type = obsolete type, scope:cm_new_building_type = upgrade target from GetNextReplacementBuilding, scope:cm_country = player
 # scope:cm_cost, scope:cm_income, scope:cm_profit = engine values for the replacement type.
+# scope:cm_profit_drop = the replacement's estimated 6-month profitability change from one more level.
 # scope:cm_can_build = CanUpgradeToBuilding for the replacement type.
 # scope:cm_risk_red, scope:cm_risk_yellow, scope:cm_risk_green = the replacement's expansion risk badges.
 cm_gui_construct_upgrade = {
@@ -70,12 +71,13 @@ cm_gui_construct_upgrade = {
 					scope:cm_new_building_type = { save_temporary_scope_as = cm_building_type }
 					cm_market_has_construction_goods_for_building = yes
 					# Auto-expand's obsolete upgrades are gated on the replacement's engine values;
-					# upgrade-all entries are not marked gated and skip the metric and risk checks.
+					# upgrade-all entries are not marked gated and skip the metric, risk and output checks.
 					OR = {
 						NOT = { is_target_in_variable_list = { name = cm_q_upgrade_gated_types target = scope:cm_old_building_type } }
 						AND = {
 							cm_gui_metric_gate_passes = yes
 							cm_gui_risk_gate_passes = yes
+							cm_gui_output_cap_passes = yes
 						}
 					}
 				}
@@ -93,6 +95,10 @@ cm_gui_construct_upgrade = {
 					}
 					scope:cm_new_building_type = { save_temporary_scope_as = cm_building_type }
 					cm_commit_market_demand = yes
+					if = {
+						limit = { is_target_in_variable_list = { name = cm_q_upgrade_gated_types target = scope:cm_old_building_type } }
+						cm_commit_market_output = yes
+					}
 				}
 				# Swap auto-expand tracking from old to new
 				if = { limit = { owner = { is_target_in_variable_list = { name = cm_mass_auto_expand_building_types target = scope:cm_old_building_type } } }
@@ -133,10 +139,11 @@ cm_gui_construct_upgrade = {
 # and the gold-affordability gate using the engine values grabbed in GUI, then approves the build.
 # scope:cm_cost = GetBuildOrExpandBuildingCost, scope:cm_income = income-to-owner per level,
 # scope:cm_profit = profit per level, scope:cm_can_build = CanBuildOrExpandBuilding.
+# scope:cm_profit_drop = the engine's estimated 6-month profitability change from one more level.
 # scope:cm_risk_red, scope:cm_risk_yellow, scope:cm_risk_green = the engine's expansion risk badges.
 # scope:cm_obsolete_building = the standing obsolete predecessor from GetObsoleteBuildingInLocation, unset when none.
 cm_gui_try_build = {
-	saved_scopes = { cm_building_type cm_country cm_cost cm_income cm_profit cm_can_build cm_risk_red cm_risk_yellow cm_risk_green cm_obsolete_building }
+	saved_scopes = { cm_building_type cm_country cm_cost cm_income cm_profit cm_profit_drop cm_can_build cm_risk_red cm_risk_yellow cm_risk_green cm_obsolete_building }
 	is_valid = {
 		always = yes
 	}
@@ -153,6 +160,7 @@ cm_gui_try_build = {
 				limit = {
 					cm_gui_metric_gate_passes = yes
 					cm_gui_risk_gate_passes = yes
+					cm_gui_output_cap_passes = yes
 					scope:cm_can_build = yes
 					cm_country_can_afford_staged_cost = yes
 					cm_market_has_construction_goods_for_building = yes
@@ -166,6 +174,7 @@ cm_gui_try_build = {
 					}
 				}
 				cm_approve_gui_build = yes
+				cm_commit_market_output = yes
 				if = {
 					limit = { exists = scope:cm_obsolete_building }
 					scope:cm_obsolete_building = { building_type = { save_temporary_scope_as = cm_build_obsolete_type } }
@@ -202,9 +211,11 @@ cm_gui_try_rgo = {
 				limit = {
 					cm_should_rgo_auto_expand = yes
 					cm_rgo_metric_gate_passes = yes
+					cm_rgo_output_cap_passes = yes
 					cm_market_has_construction_goods_for_rgo = yes
 				}
 				construct_rgo_upgrade = { }
+				cm_commit_market_rgo_output = yes
 			}
 		}
 	}
@@ -439,7 +450,7 @@ cm_can_build_building = {
 }
 
 # Root is the location. Expects scope:cm_building_type, scope:cm_country, scope:cm_cost, scope:cm_can_build,
-# and the risk badge scopes cm_risk_red, cm_risk_yellow, cm_risk_green.
+# scope:cm_profit_drop, and the risk badge scopes cm_risk_red, cm_risk_yellow, cm_risk_green.
 cm_location_will_auto_expand_from_zero_levels = {
 	is_shown = {
 		save_temporary_scope_as = cm_location
@@ -447,6 +458,7 @@ cm_location_will_auto_expand_from_zero_levels = {
 		cm_location_will_auto_expand_from_zero_levels = yes
 		cm_gui_metric_gate_passes = yes
 		cm_gui_risk_gate_passes = yes
+		cm_gui_output_cap_passes = yes
 		cm_country_can_afford_predicted_cost = yes
 		scope:cm_can_build = yes
 	}
@@ -465,6 +477,7 @@ cm_is_building_able_to_auto_expand = {
 		location = { NOT = { integration_level = conquered } }
 		cm_gui_metric_gate_passes = yes
 		cm_gui_risk_gate_passes = yes
+		location = { cm_gui_output_cap_passes = yes }
 		is_opened = yes
 		cm_is_building_fully_employed = yes
 		is_lacking_goods = no
@@ -495,10 +508,25 @@ cm_is_building_not_max_level_already = {
 
 # Tooltip/visibility wrapper for the metric gate. The caller computes the GUI-only engine
 # values and passes them as scopes, so this evaluates the same gate the construction
-# executor uses. Expects scopes: country, building_type, cost, income, profit.
+# executor uses. Expects scopes: country, building_type, cost, income, profit, profit_drop.
 cm_metric_gate_shown = {
 	is_shown = {
 		cm_gui_metric_gate_passes = yes
+	}
+}
+
+# Root is the player. True when Judge Projected Profit is on, for the metric rows' wording.
+cm_is_projected_profit_on = {
+	is_shown = {
+		exists = var:cm_expand_projected_profit
+	}
+}
+
+# Tooltip/visibility wrapper for the same-good cap. Root is the location.
+# Expects scopes: country, building_type.
+cm_output_cap_shown = {
+	is_shown = {
+		cm_gui_output_cap_passes = yes
 	}
 }
 
