@@ -69,6 +69,21 @@ cm_register_cmf_mod = {
 		alias = cm_expand_metric
 	}
 
+	# Highest engine expansion-risk badge auto-expand buildings accepts: 1 Any,
+	# 2 Medium Risk, 3 Low Risk, 4 No Risk.
+	cmm_register_dropdown_setting = {
+		mod_id = cm
+		setting_id = expand_max_risk
+		tab_id = settings
+		group_id = priority_list
+		default_index = 2
+		option_count = 4
+	}
+	cmm_sync_setting_alias = {
+		setting = cm__expand_max_risk
+		alias = cm_expand_max_risk
+	}
+
 	cmm_register_slider_setting = {
 		mod_id = cm
 		setting_id = minimum_gold
@@ -738,6 +753,12 @@ cm_handle_cmf_callback = {
 		}
 		flag:cm__expand_metric = {
 			cm_apply_expand_metric_change = yes
+		}
+		flag:cm__expand_max_risk = {
+			cmm_sync_setting_alias = {
+				setting = cm__expand_max_risk
+				alias = cm_expand_max_risk
+			}
 		}
 		# Auto Urbanize (auto_urbanize) Tab
 		## Auto Urbanize Settings (auto_urbanize) Group

@@ -140,6 +140,39 @@ cm_gui_metric_gate_passes = {
 	}
 }
 
+# Expects scope:cm_country. $max$ = Max Expansion Risk dropdown index 1 to 4.
+cm_expand_max_risk_is = {
+	scope:cm_country = {
+		exists = var:cm_expand_max_risk
+		var:cm_expand_max_risk = $max$
+	}
+}
+
+# Expansion-risk gate for the GUI construction executor, from the engine's one-level
+# risk badges. Max Expansion Risk: 1 Any, 2 up to Medium, 3 up to Low, 4 No Risk only.
+# Non-production types carry no risk badge and are exempt.
+# Expects scopes: country, building_type, risk_red, risk_yellow, risk_green.
+cm_gui_risk_gate_passes = {
+	OR = {
+		NOT = { scope:cm_building_type = { cm_is_building_type_production_building = yes } }
+		NOT = { scope:cm_country = { exists = var:cm_expand_max_risk } }
+		cm_expand_max_risk_is = { max = 1 }
+		AND = {
+			NOT = { scope:cm_risk_red = yes }
+			OR = {
+				cm_expand_max_risk_is = { max = 2 }
+				AND = {
+					NOT = { scope:cm_risk_yellow = yes }
+					OR = {
+						cm_expand_max_risk_is = { max = 3 }
+						NOT = { scope:cm_risk_green = yes }
+					}
+				}
+			}
+		}
+	}
+}
+
 # Expects scope:cm_building_type. Checks if the building type produces a good that is also
 # one of its construction demand goods, e.g. horse_breeders produces and requires horses.
 # Precomputed by the hidden window GUI at game start.
