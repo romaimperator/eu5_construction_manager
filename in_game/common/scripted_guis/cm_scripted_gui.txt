@@ -191,7 +191,8 @@ cm_gui_try_build = {
 }
 # Construction-queue RGO executor. Root is the location; re-checks RGO eligibility
 # including gold, and the metric gate at drain time, then upgrades the RGO.
-# Expects scopes: country, location, income, profit. scope:cm_profit = Location.GetRGOProfitPerLevel / Location.GetControl.
+# Expects scopes: country, location, income, profit. scope:cm_profit = Location.GetRGOProfitPerLevel / Location.GetControl,
+# with control taken as at least 1% so the division stays defined; cm_rgo_meets_min_control fails below that.
 # scope:cm_income = scope:cm_profit scaled by the location income-to-wealth ratio.
 cm_gui_try_rgo = {
 	saved_scopes = { cm_country cm_location cm_income cm_profit }
@@ -475,6 +476,7 @@ cm_is_building_able_to_auto_expand = {
 		owner = { cm_should_pause_auto_expand = no }
 		owner = { is_target_in_variable_list = { name = cm_priority_features_enabled target = flag:cm_feature_auto_expand_buildings } }
 		location = { NOT = { integration_level = conquered } }
+		location = { cm_location_meets_min_control_for_auto_expand_buildings = yes }
 		cm_gui_metric_gate_passes = yes
 		cm_gui_risk_gate_passes = yes
 		location = { cm_gui_output_cap_passes = yes }
@@ -519,6 +521,14 @@ cm_metric_gate_shown = {
 cm_is_projected_profit_on = {
 	is_shown = {
 		exists = var:cm_expand_projected_profit
+	}
+}
+
+# Tooltip/visibility wrapper for Min Control on auto-expand buildings. Root is the location.
+# Expects scopes: country.
+cm_min_control_shown = {
+	is_shown = {
+		cm_location_meets_min_control_for_auto_expand_buildings = yes
 	}
 }
 

@@ -199,6 +199,12 @@ cm_gui_output_cap_passes = {
 	}
 }
 
+# Root is the location. Expects scope:cm_country. Min Control for auto-expand buildings, judged
+# on current control. Every type faces it, including those exempt from the metric.
+cm_location_meets_min_control_for_auto_expand_buildings = {
+	local_control >= cm_get_min_control_for_auto_expand_buildings
+}
+
 # Expects scope:cm_building_type. Checks if the building type produces a good that is also
 # one of its construction demand goods, e.g. horse_breeders produces and requires horses.
 # Precomputed by the hidden window GUI at game start.
@@ -241,6 +247,7 @@ cm_building_can_auto_expand_for_upgrade = {
 		cm_is_building_fully_employed = yes
 		is_lacking_goods = no
 		cm_building_meets_minimum_discount = { threshold = cm_get_min_discount_for_auto_expand_buildings }
+		location = { cm_location_meets_min_control_for_auto_expand_buildings = yes }
 		location = { cm_location_has_enough_pops_available = yes }
 		location = { cm_is_location_under_building_limit = yes }
 	}
@@ -264,6 +271,7 @@ cm_location_will_auto_expand_from_zero_levels = {
 	AND = {
 		scope:cm_country = { cm_should_pause_auto_expand = no }
 		NOT = { integration_level = conquered }
+		cm_location_meets_min_control_for_auto_expand_buildings = yes
 		cm_location_has_enough_pops_available = yes
 		cm_is_location_under_building_limit = yes
 		save_temporary_scope_as = cm_location

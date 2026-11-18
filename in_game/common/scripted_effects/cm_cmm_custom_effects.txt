@@ -59,6 +59,9 @@ cm_rebuild_priority_lookups = {
 	# Enabled features, bool field slot 3.
 	cmm_build_list_bool_list = { setting = cm__priority_list field_slot = 3 list_name = cm_priority_features_enabled }
 
+	# Min control by feature, numeric field slot 4, CMM 0-100 -> 0-1.
+	cmm_build_list_field_map = { setting = cm__priority_list field_slot = 4 map_name = cm_priority_min_control multiply = 0.01 }
+
 	} # end guard
 }
 
@@ -182,14 +185,19 @@ cm_save_expand_thresholds = {
 	}
 }
 
-# Copy metric $m$'s memory variables into the live threshold column. Missing
-# entries load as 0.
+# Copy metric $m$'s memory variables into the live threshold column. A metric never
+# used before takes the memory of $pair$, the metric sharing its units (Tax Income and
+# Profit in gold, the two ROI metrics in years). Entries missing from both load as 0.
 # Scope: country
 cm_load_expand_thresholds = {
 	remove_from_variable_map = { name = cmm key = flag:cm__priority_list_i1_f1 }
 	if = {
 		limit = { exists = var:cm_expand_threshold_buildings_m$m$ }
 		add_to_variable_map = { name = cmm key = flag:cm__priority_list_i1_f1 value = var:cm_expand_threshold_buildings_m$m$ }
+	}
+	else_if = {
+		limit = { exists = var:cm_expand_threshold_buildings_m$pair$ }
+		add_to_variable_map = { name = cmm key = flag:cm__priority_list_i1_f1 value = var:cm_expand_threshold_buildings_m$pair$ }
 	}
 	else = {
 		add_to_variable_map = { name = cmm key = flag:cm__priority_list_i1_f1 value = 0 }
@@ -198,6 +206,10 @@ cm_load_expand_thresholds = {
 	if = {
 		limit = { exists = var:cm_expand_threshold_rgos_m$m$ }
 		add_to_variable_map = { name = cmm key = flag:cm__priority_list_i2_f1 value = var:cm_expand_threshold_rgos_m$m$ }
+	}
+	else_if = {
+		limit = { exists = var:cm_expand_threshold_rgos_m$pair$ }
+		add_to_variable_map = { name = cmm key = flag:cm__priority_list_i2_f1 value = var:cm_expand_threshold_rgos_m$pair$ }
 	}
 	else = {
 		add_to_variable_map = { name = cmm key = flag:cm__priority_list_i2_f1 value = 0 }
@@ -279,10 +291,10 @@ cm_apply_expand_metric_change = {
 		limit = { local_var:cm_tmp_metric_changed = 1 }
 		switch = {
 			trigger = var:cm_expand_metric
-			1 = { cm_load_expand_thresholds = { m = 1 } }
-			2 = { cm_load_expand_thresholds = { m = 2 } }
-			3 = { cm_load_expand_thresholds = { m = 3 } }
-			4 = { cm_load_expand_thresholds = { m = 4 } }
+			1 = { cm_load_expand_thresholds = { m = 1 pair = 2 } }
+			2 = { cm_load_expand_thresholds = { m = 2 pair = 1 } }
+			3 = { cm_load_expand_thresholds = { m = 3 pair = 4 } }
+			4 = { cm_load_expand_thresholds = { m = 4 pair = 3 } }
 		}
 		cm_rebuild_priority_lookups = yes
 	}
@@ -566,6 +578,7 @@ _cm_cmm_suppress_warnings = {
 		cmf_suppress = { v = cm_priority_desired_enabled }
 		cmf_suppress = { v = cm_priority_min_profit }
 		cmf_suppress = { v = cm_priority_min_discount }
+		cmf_suppress = { v = cm_priority_min_control }
 		cmf_suppress = { v = cmm_list_item_hidden }
 		# Food auto-build lookup lists
 		cmf_suppress = { v = cm_auto_food_rgo_types_list }

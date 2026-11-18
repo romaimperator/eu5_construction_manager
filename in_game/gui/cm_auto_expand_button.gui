@@ -427,6 +427,19 @@ template cm_Building_Autoexpand_Tooltip {
 						}
 					}
 					cm_tooltip_row = {
+						visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.GetVariableFromVariableMap('cm_priority_min_control', MakeScopeFlag('cm_feature_auto_expand_buildings')).GetValue, '(CFixedPoint)0')]"
+						using = cm_tooltip_row_is_odd
+						blockoverride "yes_visible" {
+							visible = "[GetScriptedGui('cm_min_control_shown').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('cm_country', GetPlayer.MakeScope).End)]"
+						}
+						blockoverride "no_visible" {
+							visible = "[Not(GetScriptedGui('cm_min_control_shown').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('cm_country', GetPlayer.MakeScope).End))]"
+						}
+						blockoverride "row_text" {
+							text = "CM_AUTO_EXPAND_REQ_MIN_CONTROL"
+						}
+					}
+					cm_tooltip_row = {
 						visible = "[And(And(GetScriptedGui('cm_is_building_type_producing').IsShown(GuiScope.SetRoot(Building.MakeScope).AddScope('cm_building_type', Building.GetType.MakeScope).End), Not(GreaterThan_CFixedPoint(GetPlayer.MakeScope.GetVariable('cm_expand_metric').GetValue, '(CFixedPoint)1'))), Not(GetScriptedGui('cm_is_building_type_metric_exempt').IsShown(GuiScope.SetRoot(Building.MakeScope).AddScope('cm_building_type', Building.GetType.MakeScope).End)))]"
 						blockoverride "yes_visible" {
 							visible = "[GetScriptedGui('cm_metric_gate_shown').IsShown(GuiScope.SetRoot(Building.MakeScope).AddScope('cm_building_type', Building.GetType.MakeScope).AddScope('cm_country', GetPlayer.MakeScope).AddScope('cm_cost', MakeScopeValue(GetBuildOrExpandBuildingCost(Building.GetType, Building.GetLocation))).AddScope('cm_income', MakeScopeValue(GetBuildingTypeIncomeToOwnerInLocation(Building.GetType, Building.GetLocation))).AddScope('cm_profit', MakeScopeValue(GetBuildingTypeProfitInLocation(Building.GetType, Building.GetLocation))).AddScope('cm_profit_drop', MakeScopeValue(GetBuildingExpansionProfitabilityDrop(Building.GetType, Building.GetLocation))).End)]"
@@ -953,6 +966,19 @@ template cm_Building_Type_Autoexpand_Tooltip {
 						}
 						blockoverride "row_text" {
 							text = "CM_AUTO_EXPAND_REQ_NOT_CONQUERED"
+						}
+					}
+					cm_tooltip_row = {
+						visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.GetVariableFromVariableMap('cm_priority_min_control', MakeScopeFlag('cm_feature_auto_expand_buildings')).GetValue, '(CFixedPoint)0')]"
+						using = cm_tooltip_row_is_odd
+						blockoverride "yes_visible" {
+							visible = "[GetScriptedGui('cm_min_control_shown').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('cm_country', GetPlayer.MakeScope).End)]"
+						}
+						blockoverride "no_visible" {
+							visible = "[Not(GetScriptedGui('cm_min_control_shown').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('cm_country', GetPlayer.MakeScope).End))]"
+						}
+						blockoverride "row_text" {
+							text = "CM_AUTO_EXPAND_REQ_MIN_CONTROL"
 						}
 					}
 					cm_tooltip_row = {

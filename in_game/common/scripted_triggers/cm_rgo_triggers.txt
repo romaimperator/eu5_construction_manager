@@ -19,6 +19,7 @@ cm_is_able_to_auto_expand_rgo = {
 		cm_rgo_basic_expand_eligibility = yes
 		cm_is_rgo_under_construction = no
 		cm_check_country_gold_above = { threshold = cm_expected_gold_available_for_rgo_auto_expand }
+		cm_rgo_meets_min_control = yes
 		cm_rgo_metric_gate_passes = yes
 		cm_rgo_output_cap_passes = yes
 		cm_rgo_meets_minimum_discount = { threshold = cm_get_min_discount_for_auto_expand_rgos }
@@ -33,6 +34,12 @@ cm_rgo_output_cap_passes = {
 		cm_market_output_cap_active = no
 		cm_get_market_rgo_output_count < scope:cm_country.var:cm_expand_max_per_good
 	}
+}
+
+# Root is the location. Expects scope:cm_country. Min Control for RGO expansion, judged on
+# current control and never below 1%.
+cm_rgo_meets_min_control = {
+	local_control >= cm_get_min_control_for_auto_expand_rgos
 }
 
 # Root is the location.
@@ -52,6 +59,7 @@ cm_should_rgo_auto_expand = {
 			cm_rgo_basic_expand_eligibility = yes
 			cm_is_rgo_under_construction = no
 			cm_check_country_gold_above = { threshold = cm_expected_gold_available_for_rgo_auto_expand_plus_planned_spend }
+			cm_rgo_meets_min_control = yes
 			cm_rgo_meets_minimum_discount = { threshold = cm_get_min_discount_for_auto_expand_rgos }
 		}
 	}

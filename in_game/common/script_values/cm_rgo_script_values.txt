@@ -13,6 +13,19 @@ cm_expected_gold_available_for_rgo_auto_expand_plus_planned_spend = {
 	scope:cm_country = { add = var:cm_q_planned_spend }
 }
 
+# Min Control for auto-expand RGOs from the priority list, as a 0-1 fraction, and never below 1%:
+# the RGO metric divides the per-level profit by control, which is undefined at 0.
+# Expects scope:cm_country.
+cm_get_min_control_for_auto_expand_rgos = {
+	value = 0
+	scope:cm_country = {
+		if = { limit = { has_variable_map = cm_priority_min_control is_key_in_variable_map = { name = cm_priority_min_control target = flag:cm_feature_auto_expand_rgos } }
+			add = "variable_map(cm_priority_min_control|flag:cm_feature_auto_expand_rgos)"
+		}
+	}
+	min = 0.01
+}
+
 cm_get_max_rgo_workers_floor = {
 	value = max_rgo_workers
 	floor = yes

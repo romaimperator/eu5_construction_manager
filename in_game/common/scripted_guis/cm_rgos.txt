@@ -104,6 +104,15 @@ cm_rgo_metric_gate_shown = {
 	}
 }
 
+# Tooltip/visibility wrapper for the RGO Min Control check.
+# Root is location
+# Expects scopes: country
+cm_rgo_min_control_shown = {
+	is_shown = {
+		cm_rgo_meets_min_control = yes
+	}
+}
+
 # Tooltip/visibility wrapper for the RGO same-good cap.
 # Root is location
 # Expects scopes: country
