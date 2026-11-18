@@ -8,11 +8,11 @@
 			icon = {
 				parentanchor = center
 				size = { 100% 100% }
-				texture = "gfx/interface/component_tiles/lobby/lobby_background.dds" 
+				texture = "gfx/interface/component_tiles/lobby/lobby_background.dds"
 				texture_density = 2
 				spriteType = corneredstretched
 				spriteBorder = { 40 40 }
-			}	
+			}
 		}
 
 		# SQUARE ICONS
@@ -67,16 +67,17 @@
 			icon = {
 				visible = "[UniqueContentItem.IsAdvanceDefinition]"
 				datacontext = "[UniqueContentItem.GetAdvanceDefinition]"
-				block "country_culture_datacontext" {}
+				block "country_culture_datacontext" {
+					datacontext = "[GetPlayer]"
+				}
 
 				parentanchor = center
 				size = { 70% 70% }
-				
+
 				widget = {
 					parentanchor = center
 					size = { 100% 100% }
 					visible = "[Not(AdvanceDefinition.HasSubunitUnlocks)]"
-					datacontext = "[GetPlayer]"
 					using = advance_icon_base
 				}
 
@@ -85,7 +86,6 @@
 					parentanchor = center
 					size = { 85% 85% }
 					visible = "[AdvanceDefinition.HasSubunitUnlocks]"
-					datacontext = "[GetPlayer]"
 					using = advance_icon_base
 				}
 			}
@@ -127,7 +127,7 @@
 				parentanchor = center
 				size = { 62% 62% }
 				visible = "[UniqueContentItem.IsCabinetAction]"
-				
+
 				cabinet_action_power = {
 					datacontext = "[UniqueContentItem.GetCabinetAction]"
 					parentanchor = center
@@ -141,7 +141,7 @@
 				parentanchor = center
 				size = { 62% 62% }
 				visible = "[UniqueContentItem.IsDisasterType]"
-				
+
 				icon = {
 					datacontext = "[UniqueContentItem.GetDisasterType]"
 					parentanchor = center
@@ -155,7 +155,7 @@
 				parentanchor = center
 				size = { 62% 62% }
 				visible = "[UniqueContentItem.IsSituation]"
-				
+
 				icon = {
 					datacontext = "[UniqueContentItem.GetSituation]"
 					parentanchor = center
@@ -202,16 +202,16 @@
 					datacontext = "[UniqueContentItem.GetFormableCountry]"
 					size = { 100% 66% }
 					parentanchor = center
-					
+
 					blockoverride "tooltip" {
 						tooltip_enabled = no
 						tagtooltip_enabled = no
 					}
-					
+
 					blockoverride "contextmenu" {
 						contextmenu_enabled = no
 					}
-					
+
 					blockoverride "flag" {
 						datacontext = "[FormableCountry.GetOrCreateCoatOfArms(Player.Self)]"
 						texture = "[CoatOfArmsWrapper.GetTexture('(int32)144','(int32)96')]"
@@ -219,7 +219,7 @@
 						framesize = "[CoatOfArmsWrapper.GetFrameSizeOrFallback('(int32)144','(int32)96','(float)0.5')]"
 						texture_density = 2
 					}
-	
+
 					blockoverride "click" {}
 					blockoverride "double_click" {}
 					blockoverride "hover" {}
@@ -249,7 +249,7 @@
 				icon = {
 					parentanchor = center
 					size = { 75% 75% }
-					texture = "[GetConceptTexture('heir_selection')]"
+					texture = "[GetHeirSelectionIcon(UniqueContentItem.GetHeirSelection)]"
 				}
 			}
 
@@ -411,7 +411,7 @@
 				}
 			}
 		}
-			
+
 
 		# GOV REFORM
 		widget = {
@@ -443,14 +443,14 @@
 				}
 			}
 		}
-		
+
 
 		# ESTATE PRIVILEGE
 		widget = {
 			size = "[PdxGuiWidget.KeepRatioFromWidthPercent('(float)0.7143', '(float)0.72')]"
 			parentanchor = center
 			visible = "[UniqueContentItem.IsEstatePrivilege]"
-			
+
 			widget = {
 				datacontext = "[UniqueContentItem.GetEstatePrivilege]"
 				size = { 100% 100% }

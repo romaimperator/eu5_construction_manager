@@ -24,7 +24,7 @@
 				blockoverride "window_header_alt_color_texture"{
 					using = color_default_brown_texture
 				}
-			
+
 				blockoverride "header_text" {
 					text = "SELECT_TITLE_FRONTEND"
 				}
@@ -334,9 +334,9 @@
 		widget = {
 			parentanchor = right
 			size = { 40 40 }
-	
+
 			ui_direction_button_holder_right = {}
-	
+
 			button_close_alt = {
 				blockoverride "close_on_action" {
 					on_action = "[GameLobby.Vars.SetOrToggle('tab','country_list')]"
