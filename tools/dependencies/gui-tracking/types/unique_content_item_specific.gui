@@ -67,7 +67,9 @@
 			icon = {
 				visible = "[UniqueContentItem.IsAdvanceDefinition]"
 				datacontext = "[UniqueContentItem.GetAdvanceDefinition]"
-				block "country_culture_datacontext" {}
+				block "country_culture_datacontext" {
+					datacontext = "[GetPlayer]"
+				}
 
 				parentanchor = center
 				size = { 70% 70% }
@@ -76,7 +78,6 @@
 					parentanchor = center
 					size = { 100% 100% }
 					visible = "[Not(AdvanceDefinition.HasSubunitUnlocks)]"
-					datacontext = "[GetPlayer]"
 					using = advance_icon_base
 				}
 
@@ -85,7 +86,6 @@
 					parentanchor = center
 					size = { 85% 85% }
 					visible = "[AdvanceDefinition.HasSubunitUnlocks]"
-					datacontext = "[GetPlayer]"
 					using = advance_icon_base
 				}
 			}
@@ -249,7 +249,7 @@
 				icon = {
 					parentanchor = center
 					size = { 75% 75% }
-					texture = "[GetConceptTexture('heir_selection')]"
+					texture = "[GetHeirSelectionIcon(UniqueContentItem.GetHeirSelection)]"
 				}
 			}
 

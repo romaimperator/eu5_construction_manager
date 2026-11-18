@@ -28,18 +28,6 @@
 		}
 
 		tooltipwidget = {
-			ExtraContentTooltipType = {
-				# blockoverride "title_header_color" { tintcolor = "[GetColorDLC(DlcEntry.Filename)]"}
-				blockoverride "title_text" { text = "[GameDLC.GetName]" }
-				blockoverride "owned_text" { text = "GAME_DLC_TOOLTIP_OWNED" }
-				blockoverride "installed_text" { text = "GAME_DLC_TOOLTIP_INSTALLED" }
-				blockoverride "mounted_text" { text = "GAME_DLC_TOOLTIP_MOUNTED" }
-				blockoverride "activated_text" { text = "GAME_DLC_TOOLTIP_ACTIVATED" }
-				blockoverride "ExtraContentTooltipType_background_texture" { texture = "[GameDLC.GetTooltipBackground]" }
-
-				blockoverride "flavor_text" {
-					text = "[GameDLC.GetTooltipDesc]"
-				}
-			}
+			dlc_tooltip = {}
 		}
 	}
