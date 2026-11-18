@@ -102,10 +102,10 @@
 						click_type = left
 						click_mode = single
 						click_modifier = alt
-						title = "[SelectLocalization(IsAutoExpand(Building.Self), 'TOGGLE_AUTO_EXPAND_ON', 'TOGGLE_AUTO_EXPAND_OFF')]"
+						# CM: toggles Construction Manager auto-expand; the vanilla mark only feeds the engine automation CM keeps off
+						title = "CM_AUTO_EXPAND_TOGGLE"
 						visible = "[Building.GetType.IsMultipleLevels]"
-						on_action = "[ToggleAutoExpandBuilding(Building.Self)]"
-						description = "[GetAutoExpandBuildingsAutomationWarning]"
+						on_action = "[GetScriptedGui('cm_set_auto_expand_for_building').Execute(GuiScope.SetRoot(Building.MakeScope).End)]"
 					}
 					enabled = "[LocationBuildingItem.IsPlayerBuilding]"
 
@@ -152,10 +152,10 @@
 							click_type = left
 							click_mode = single
 							click_modifier = alt
-							title = "[SelectLocalization(IsAutoExpand(Building.Self), 'TOGGLE_AUTO_EXPAND_ON', 'TOGGLE_AUTO_EXPAND_OFF')]"
+							# CM: toggles Construction Manager auto-expand; the vanilla mark only feeds the engine automation CM keeps off
+							title = "CM_AUTO_EXPAND_TOGGLE"
 							enabled = "[Building.GetType.IsMultipleLevels]"
-							on_action = "[ToggleAutoExpandBuilding(Building.Self)]"
-							description = "[GetAutoExpandBuildingsAutomationWarning]"
+							on_action = "[GetScriptedGui('cm_set_auto_expand_for_building').Execute(GuiScope.SetRoot(Building.MakeScope).End)]"
 						}
 
 						tooltipwidget = {

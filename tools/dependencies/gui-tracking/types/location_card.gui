@@ -497,9 +497,11 @@
 								click_mode = single
 								click_modifier = alt
 
-								title = "[SelectLocalization(IsAutoExpandRGO(Location.Self), 'TOGGLE_AUTO_EXPAND_RGO_ON', 'TOGGLE_AUTO_EXPAND_RGO_OFF')]"
-								on_action = "[ToggleAutoExpandRGO(Location.Self)]"
-								description = "[GetAutoExpandRGOAutomationWarning]"
+								# CM: toggles Construction Manager RGO auto-expand; the vanilla mark only feeds the engine automation CM keeps off
+								title = "CM_AUTO_EXPAND_TOGGLE"
+								visible = "[ObjectsEqual(Location.GetOwner, GetPlayer)]"
+								enabled = "[Not(GetScriptedGui('cm_location_auto_food_supersedes_rgo').IsShown(GuiScope.SetRoot(Location.MakeScope).End))]"
+								on_action = "[GetScriptedGui('cm_set_auto_expand_for_rgo').Execute(GuiScope.SetRoot(Location.MakeScope).End)]"
 							}
 
 							hbox = {
