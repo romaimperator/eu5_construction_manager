@@ -7,6 +7,7 @@ cmf_on_mod_registration = {
 
 cm_on_register_cmf_mod = {
 	effect = {
+		cm_migrate_priority_list_columns = yes
 		cm_register_cmf_mod = yes
 		cm_cmm_post_registration = yes
 	}

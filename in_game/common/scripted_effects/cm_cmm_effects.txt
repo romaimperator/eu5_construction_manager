@@ -35,6 +35,24 @@ cm_register_cmf_mod = {
 	cmm_disable_list_field_for_item = { mod_id = cm setting_id = priority_list field_id = min_profit item = 6 }
 	cmm_disable_list_field_for_item = { mod_id = cm setting_id = priority_list field_id = min_profit item = 7 }
 
+	# Older saves registered this column last or not at all; cm_migrate_priority_list_columns
+	# moves it here before registration. Only auto-expand uses it.
+	cmm_register_list_numeric_field = {
+		mod_id = cm
+		setting_id = priority_list
+		field_id = min_control
+		default_value = 0
+		min_value = 0
+		max_value = 100
+		step_value = 5
+	}
+	cmm_set_list_field_format = { mod_id = cm setting_id = priority_list field_id = min_control }
+	cmm_disable_list_field_for_item = { mod_id = cm setting_id = priority_list field_id = min_control item = 3 }
+	cmm_disable_list_field_for_item = { mod_id = cm setting_id = priority_list field_id = min_control item = 4 }
+	cmm_disable_list_field_for_item = { mod_id = cm setting_id = priority_list field_id = min_control item = 5 }
+	cmm_disable_list_field_for_item = { mod_id = cm setting_id = priority_list field_id = min_control item = 6 }
+	cmm_disable_list_field_for_item = { mod_id = cm setting_id = priority_list field_id = min_control item = 7 }
+
 	cmm_register_list_numeric_field = {
 		mod_id = cm
 		setting_id = priority_list
@@ -53,23 +71,6 @@ cm_register_cmf_mod = {
 		field_id = enabled
 		default_value = 0
 	}
-
-	# Registered after enabled so existing saves keep their field slots; only auto-expand uses it.
-	cmm_register_list_numeric_field = {
-		mod_id = cm
-		setting_id = priority_list
-		field_id = min_control
-		default_value = 0
-		min_value = 0
-		max_value = 100
-		step_value = 5
-	}
-	cmm_set_list_field_format = { mod_id = cm setting_id = priority_list field_id = min_control }
-	cmm_disable_list_field_for_item = { mod_id = cm setting_id = priority_list field_id = min_control item = 3 }
-	cmm_disable_list_field_for_item = { mod_id = cm setting_id = priority_list field_id = min_control item = 4 }
-	cmm_disable_list_field_for_item = { mod_id = cm setting_id = priority_list field_id = min_control item = 5 }
-	cmm_disable_list_field_for_item = { mod_id = cm setting_id = priority_list field_id = min_control item = 6 }
-	cmm_disable_list_field_for_item = { mod_id = cm setting_id = priority_list field_id = min_control item = 7 }
 
 	# Gate metric for auto-expand buildings and RGOs: 1 Tax Income, 2 Profit,
 	# 3 ROI Tax Income, 4 ROI Profit.

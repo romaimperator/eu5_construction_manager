@@ -1,6 +1,84 @@
 ﻿# Custom CMM integration code not managed by the visual editor.
 # Called after the visual-editor-managed cm_register_cmf_mod completes.
 
+# Pre-registration: put the priority list columns in the current order (Min Profit, Min Control,
+# Min Discount, Enabled) in saves that registered them as Min Profit 1, Min Discount 2,
+# Enabled 3 and Min Control 4, or without Min Control at all. CMF keeps each column in the
+# slot it was first registered in and draws columns in slot order. Only the stored values
+# move here; cm_register_cmf_mod then rebuilds each slot's bounds, labels, defaults and
+# disabled cells for the new slots.
+# Scope: country
+cm_migrate_priority_list_columns = {
+	if = {
+		limit = {
+			has_variable = cmm_list_field_slot_cm__priority_list__min_discount
+			var:cmm_list_field_slot_cm__priority_list__min_discount = 2
+			has_variable = cmm_list_field_slot_cm__priority_list__enabled
+			var:cmm_list_field_slot_cm__priority_list__enabled = 3
+			OR = {
+				NOT = { has_variable = cmm_list_field_slot_cm__priority_list__min_control }
+				var:cmm_list_field_slot_cm__priority_list__min_control = 4
+			}
+		}
+		cm_migrate_priority_list_item = { i = 1 }
+		cm_migrate_priority_list_item = { i = 2 }
+		cm_migrate_priority_list_item = { i = 3 }
+		cm_migrate_priority_list_item = { i = 4 }
+		cm_migrate_priority_list_item = { i = 5 }
+		cm_migrate_priority_list_item = { i = 6 }
+		cm_migrate_priority_list_item = { i = 7 }
+		set_variable = { name = cmm_registered_list_field_cm__priority_list__min_control value = 1 }
+		set_variable = { name = cmm_list_field_slot_cm__priority_list__min_control value = 2 }
+		set_variable = { name = cmm_list_field_slot_cm__priority_list__min_discount value = 3 }
+		set_variable = { name = cmm_list_field_slot_cm__priority_list__enabled value = 4 }
+		set_variable = { name = cmm_list_field_count_cm__priority_list value = 4 }
+	}
+}
+
+# Move item $i$'s stored values to the new slots: Min Discount 2 -> 3, Enabled 3 -> 4 and
+# Min Control 4 -> 2. A value missing from its old slot stays missing, and registration
+# seeds the field's default.
+# Scope: country
+cm_migrate_priority_list_item = {
+	set_local_variable = { name = cm_mig_key value = flag:cm__priority_list_i$i$_f2 }
+	if = {
+		limit = { is_key_in_variable_map = { name = cmm target = flag:cm__priority_list_i$i$_f2 } }
+		set_local_variable = { name = cm_mig_discount_i$i$ value = "variable_map(cmm|local_var:cm_mig_key)" }
+	}
+	set_local_variable = { name = cm_mig_key value = flag:cm__priority_list_i$i$_f3 }
+	if = {
+		limit = { is_key_in_variable_map = { name = cmm target = flag:cm__priority_list_i$i$_f3 } }
+		set_local_variable = { name = cm_mig_enabled_i$i$ value = "variable_map(cmm|local_var:cm_mig_key)" }
+	}
+	set_local_variable = { name = cm_mig_key value = flag:cm__priority_list_i$i$_f4 }
+	if = {
+		limit = { is_key_in_variable_map = { name = cmm target = flag:cm__priority_list_i$i$_f4 } }
+		set_local_variable = { name = cm_mig_control_i$i$ value = "variable_map(cmm|local_var:cm_mig_key)" }
+	}
+
+	remove_from_variable_map = { name = cmm key = flag:cm__priority_list_i$i$_f2 }
+	remove_from_variable_map = { name = cmm key = flag:cm__priority_list_i$i$_f3 }
+	remove_from_variable_map = { name = cmm key = flag:cm__priority_list_i$i$_f4 }
+	if = {
+		limit = { exists = local_var:cm_mig_control_i$i$ }
+		add_to_variable_map = { name = cmm key = flag:cm__priority_list_i$i$_f2 value = local_var:cm_mig_control_i$i$ }
+	}
+	if = {
+		limit = { exists = local_var:cm_mig_discount_i$i$ }
+		add_to_variable_map = { name = cmm key = flag:cm__priority_list_i$i$_f3 value = local_var:cm_mig_discount_i$i$ }
+	}
+	if = {
+		limit = { exists = local_var:cm_mig_enabled_i$i$ }
+		add_to_variable_map = { name = cmm key = flag:cm__priority_list_i$i$_f4 value = local_var:cm_mig_enabled_i$i$ }
+	}
+
+	# Benign warning suppression
+	if = {
+		limit = { always = no }
+		cmf_suppress = { v = cm_mig_key }
+	}
+}
+
 # Post-registration: apply metric bounds, override default values, and build lookup tables.
 # Scope: country
 cm_cmm_post_registration = {
@@ -50,19 +128,45 @@ cm_rebuild_priority_lookups = {
 	# Ordered features list for monthly pulse iteration in priority order.
 	cmm_build_list_ordered_values = { setting = cm__priority_list list_name = cm_priority_features_list }
 
-	# Gate threshold by feature, numeric field slot 1, direct values.
-	cmm_build_list_field_map = { setting = cm__priority_list field_slot = 1 map_name = cm_priority_min_profit multiply = 1 }
+	# Gate threshold by feature, direct values.
+	cm_build_priority_field_map = { field_id = min_profit map_name = cm_priority_min_profit multiply = 1 }
 
-	# Min discount by feature, numeric field slot 2, CMM -33..33 -> -0.33..0.33.
-	cmm_build_list_field_map = { setting = cm__priority_list field_slot = 2 map_name = cm_priority_min_discount multiply = 0.01 }
+	# Min control by feature, CMM 0-100 -> 0-1.
+	cm_build_priority_field_map = { field_id = min_control map_name = cm_priority_min_control multiply = 0.01 }
 
-	# Enabled features, bool field slot 3.
-	cmm_build_list_bool_list = { setting = cm__priority_list field_slot = 3 list_name = cm_priority_features_enabled }
+	# Min discount by feature, CMM -33..33 -> -0.33..0.33.
+	cm_build_priority_field_map = { field_id = min_discount map_name = cm_priority_min_discount multiply = 0.01 }
 
-	# Min control by feature, numeric field slot 4, CMM 0-100 -> 0-1.
-	cmm_build_list_field_map = { setting = cm__priority_list field_slot = 4 map_name = cm_priority_min_control multiply = 0.01 }
+	# Enabled features.
+	cm_build_priority_bool_list = { field_id = enabled list_name = cm_priority_features_enabled }
 
 	} # end guard
+}
+
+# Build $map_name$ from priority list column $field_id$. CMF holds each column in the slot
+# it was first registered in, so a column added later sits in a different slot in older
+# saves than in new games; read the slot CMF stored instead of assuming one.
+# Scope: country
+cm_build_priority_field_map = {
+	if = {
+		limit = { has_variable = cmm_list_field_slot_cm__priority_list__$field_id$ }
+		cmm_build_list_field_map = { setting = cm__priority_list field_slot = var:cmm_list_field_slot_cm__priority_list__$field_id$ map_name = $map_name$ multiply = $multiply$ }
+	}
+	else = {
+		clear_variable_map = $map_name$
+	}
+}
+
+# Build $list_name$ from priority list bool column $field_id$, by stored slot as above.
+# Scope: country
+cm_build_priority_bool_list = {
+	if = {
+		limit = { has_variable = cmm_list_field_slot_cm__priority_list__$field_id$ }
+		cmm_build_list_bool_list = { setting = cm__priority_list field_slot = var:cmm_list_field_slot_cm__priority_list__$field_id$ list_name = $list_name$ }
+	}
+	else = {
+		clear_variable_list = $list_name$
+	}
 }
 
 # Re-register the threshold field with the active metric's bounds and localization.
@@ -136,7 +240,8 @@ cm_apply_expand_metric_bounds = {
 	}
 }
 
-# Copy the live threshold column into metric $m$'s memory variables.
+# Copy the live threshold column into metric $m$'s memory variables. The threshold
+# column (min_profit) is registered first, so it is slot 1 (_f1) in every save.
 # Reads go through local variables; an inline variable_map lookup as an effect
 # value resolves to empty. Unreadable entries are stored as 0.
 # Scope: country
