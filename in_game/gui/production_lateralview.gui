@@ -2365,7 +2365,7 @@ types GlorpUIBuildings {
 										fontsize = 15
 
 										tooltipwidget = {
-											SimpleContextualStringPairTooltipType = {
+											SimpleContextualFastStringPairTooltipType = {
 												blockoverride "title_icon_texture" {
 													texture = "[GetBuildingIcon(BuildingItem.GetBuildingType.Self)]"
 												}
@@ -2383,7 +2383,7 @@ types GlorpUIBuildings {
 										fontsize = 15
 
 										tooltipwidget = {
-											SimpleContextualStringPairTooltipType = {
+											SimpleContextualFastStringPairTooltipType = {
 												blockoverride "title_icon_texture" {
 													texture = "[GetBuildingIcon(BuildingItem.GetBuildingType.Self)]"
 												}
