@@ -390,6 +390,21 @@ def get_file_language_hashes(cache_bucket):
 		cache_bucket["file_languages"] = file_languages
 	return file_languages
 
+def get_file_language_keys(cache_bucket):
+	"""
+	Return the per-source-file, per-language keys already translated for languages that have not finished.
+	Lets a run stopped by the Gemini daily quota or Ctrl+C resume at the next untranslated key.
+	"""
+	file_language_keys = cache_bucket.setdefault("file_language_keys", {})
+	if not isinstance(file_language_keys, dict):
+		file_language_keys = {}
+		cache_bucket["file_language_keys"] = file_language_keys
+	return file_language_keys
+
+def record_language_keys(language_keys, folder_name, keys, source_hashes):
+	"""Remember which keys hold a translation of their current source value for an unfinished language."""
+	language_keys[folder_name] = {key: source_hashes[key] for key in keys if key in source_hashes}
+
 def cache_path_key(rel_path):
 	"""Cache key for a source file path; always '/'-separated so the cache matches on every OS."""
 	return rel_path.replace("\\", "/")
@@ -908,7 +923,8 @@ def update_target_lines(
 	localization_translator,
 	gemini_localization_system_prompt,
 	gemini_additional_context="",
-	failed_keys=None
+	failed_keys=None,
+	done_keys=None
 ):
 	"""
 	Update only keys that changed in the source (or are missing in the target).
@@ -936,6 +952,8 @@ def update_target_lines(
 			gemini_additional_context,
 			failed_keys
 		)
+		if done_keys is not None and (failed_keys is None or key not in failed_keys):
+			done_keys.add(key)
 
 		if key in target_index:
 			line_index = target_index[key]
@@ -973,13 +991,17 @@ def translate_source_lines(
 	localization_translator,
 	gemini_localization_system_prompt,
 	gemini_additional_context="",
-	failed_keys=None
+	failed_keys=None,
+	done_keys=None,
+	new_lines=None
 ):
 	"""
 	Translate a full source file into a new target file.
+	Lines are appended to new_lines when given, so a caller keeps the finished part if a run stops partway.
 	"""
 	new_lang_id = f"l_{target_folder_name}"
-	new_lines = []
+	if new_lines is None:
+		new_lines = []
 	ignore_block_active = False
 
 	for line in source_lines:
@@ -1032,6 +1054,8 @@ def translate_source_lines(
 				gemini_additional_context,
 				failed_keys
 			)
+			if done_keys is not None and (failed_keys is None or key not in failed_keys):
+				done_keys.add(key)
 
 			new_lines.append(build_line(indent, key, translated_text, comment))
 		else:
@@ -1061,7 +1085,8 @@ def process_file(
 	gemini_localization_system_prompt,
 	gemini_additional_context,
 	log_prefix,
-	failed_keys=None
+	failed_keys=None,
+	done_keys=None
 ):
 	"""Translate/update one localization file for a single target language."""
 	filename = os.path.basename(source_filepath)
@@ -1075,18 +1100,29 @@ def process_file(
 	# If the target doesn't exist yet, write a fully translated file.
 	if not os.path.exists(target_filepath):
 		print(f"{log_prefix}Translating {filename} -> {target_folder_name}...")
-		new_lines = translate_source_lines(
-			translator,
-			source_lines,
-			target_folder_name,
-			deepl_code,
-			source_lang_id,
-			source_lang_deepl,
-			localization_translator,
-			gemini_localization_system_prompt,
-			gemini_additional_context,
-			failed_keys
-		)
+		new_lines = []
+		try:
+			translate_source_lines(
+				translator,
+				source_lines,
+				target_folder_name,
+				deepl_code,
+				source_lang_id,
+				source_lang_deepl,
+				localization_translator,
+				gemini_localization_system_prompt,
+				gemini_additional_context,
+				failed_keys,
+				done_keys,
+				new_lines
+			)
+		except (GeminiQuotaExhausted, KeyboardInterrupt):
+			# Keep the keys translated so far; the next run adds the missing ones.
+			if new_lines:
+				with open(target_filepath, 'w', encoding='utf-8-sig', newline='\n') as f:
+					f.writelines(new_lines)
+				print(f"{log_prefix}  Saved the part of {new_filename} translated before stopping.")
+			raise
 		with open(target_filepath, 'w', encoding='utf-8-sig', newline='\n') as f:
 			f.writelines(new_lines)
 		return
@@ -1118,19 +1154,29 @@ def process_file(
 		if removed_count:
 			file_changed = True
 			print(f"{log_prefix}  Removed {removed_count} obsolete keys from {filename} -> {target_folder_name}.")
-	file_changed = update_target_lines(
-		translator,
-		target_lines,
-		source_entries,
-		changed_keys,
-		deepl_code,
-		source_lang_deepl,
-		target_folder_name,
-		localization_translator,
-		gemini_localization_system_prompt,
-		gemini_additional_context,
-		failed_keys
-	) or file_changed
+	lines_before_update = list(target_lines)
+	try:
+		file_changed = update_target_lines(
+			translator,
+			target_lines,
+			source_entries,
+			changed_keys,
+			deepl_code,
+			source_lang_deepl,
+			target_folder_name,
+			localization_translator,
+			gemini_localization_system_prompt,
+			gemini_additional_context,
+			failed_keys,
+			done_keys
+		) or file_changed
+	except (GeminiQuotaExhausted, KeyboardInterrupt):
+		# update_target_lines edits target_lines in place, so it holds every key translated so far.
+		if file_changed or target_lines != lines_before_update:
+			with open(target_filepath, 'w', encoding='utf-8-sig', newline='\n') as f:
+				f.writelines(target_lines)
+			print(f"{log_prefix}  Saved the keys translated in {new_filename} before stopping.")
+		raise
 
 	if file_changed:
 		with open(target_filepath, 'w', encoding='utf-8-sig', newline='\n') as f:
@@ -1845,8 +1891,9 @@ def main():
 		cache_bucket = get_cache_bucket(hash_data, cache_key)
 		file_hashes = cache_bucket["files"]
 		file_languages = get_file_language_hashes(cache_bucket)
+		file_language_keys = get_file_language_keys(cache_bucket)
 		# Caches written on Windows use '\\' separators; migrate them so lookups match on every OS.
-		for path_map in (file_hashes, file_languages):
+		for path_map in (file_hashes, file_languages, file_language_keys):
 			if normalize_cache_path_keys(path_map):
 				hashes_modified = True
 		processed_files = set()
@@ -1880,37 +1927,58 @@ def main():
 								changed_keys.add(key)
 
 						language_hashes = file_languages.setdefault(source_rel_path, {})
+						language_keys = file_language_keys.setdefault(source_rel_path, {})
 						failed_keys = set()
 						for folder_name, deepl_code in TARGET_LANGUAGES.items():
 							if folder_name == source_language:
 								continue
 
 							language_done = language_hashes.get(folder_name) == source_file_hash
+							# Keys an earlier, stopped run already translated from the current source value.
+							resumed_keys = {
+								key for key, value_hash in language_keys.get(folder_name, {}).items()
+								if source_hashes.get(key) == value_hash
+							}
 							language_failed_keys = set()
-							process_file(
-								translator,
-								source_lines,
-								source_entries,
-								source_filepath,
-								loc_base_path,
-								folder_name,
-								deepl_code,
-								source_lang_id,
-								source_lang_deepl,
-								set() if language_done else changed_keys,
-								localization_translator,
-								gemini_localization_system_prompt,
-								gemini_additional_context,
-								log_prefix,
-								language_failed_keys
-							)
+							language_done_keys = set()
+							try:
+								process_file(
+									translator,
+									source_lines,
+									source_entries,
+									source_filepath,
+									loc_base_path,
+									folder_name,
+									deepl_code,
+									source_lang_id,
+									source_lang_deepl,
+									set() if language_done else changed_keys - resumed_keys,
+									localization_translator,
+									gemini_localization_system_prompt,
+									gemini_additional_context,
+									log_prefix,
+									language_failed_keys,
+									language_done_keys
+								)
+							except (GeminiQuotaExhausted, KeyboardInterrupt):
+								record_language_keys(language_keys, folder_name, resumed_keys | language_done_keys, source_hashes)
+								save_hashes(HASHES_PATH, hash_data)
+								raise
 
 							if language_failed_keys:
 								failed_keys.update(language_failed_keys)
+								# A later stop in this file would otherwise redo this language's successful keys.
+								record_language_keys(language_keys, folder_name, resumed_keys | language_done_keys, source_hashes)
+								save_hashes(HASHES_PATH, hash_data)
 							elif not language_done:
 								language_hashes[folder_name] = source_file_hash
+								language_keys.pop(folder_name, None)
 								# Persist after each language so an interrupted run resumes at the next one.
 								save_hashes(HASHES_PATH, hash_data)
+
+						# Every language ran, so the per-key hashes saved below take over from the partial progress.
+						if file_language_keys.pop(source_rel_path, None):
+							hashes_modified = True
 
 						# Uncached keys are retried on the next run.
 						if failed_keys:
@@ -1934,6 +2002,11 @@ def main():
 						del file_languages[rel_path]
 						hashes_modified = True
 
+				for rel_path in list(file_language_keys.keys()):
+					if rel_path not in processed_files:
+						del file_language_keys[rel_path]
+						hashes_modified = True
+
 				remove_orphan_translations(
 					loc_base_path,
 					{os.path.basename(p) for p in processed_files},
@@ -1948,6 +2021,9 @@ def main():
 					hashes_modified = True
 				if file_languages:
 					file_languages.clear()
+					hashes_modified = True
+				if file_language_keys:
+					file_language_keys.clear()
 					hashes_modified = True
 
 		if translate_wp or translate_cn:
@@ -1985,5 +2061,8 @@ if __name__ == "__main__":
 		main()
 	except GeminiQuotaExhausted as e:
 		print(f"  [Error] Gemini daily quota used up: {e}")
-		print("Stopping. Languages that finished are saved; run translate.py again after the quota resets to continue.")
+		print("Stopping. Everything translated so far is saved; run translate.py again after the quota resets to continue where it stopped.")
 		sys.exit(1)
+	except KeyboardInterrupt:
+		print("\nInterrupted. Everything translated so far is saved; run translate.py again to continue where it stopped.")
+		sys.exit(130)
