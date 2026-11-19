@@ -1,0 +1,64 @@
+﻿# vanilla: in_game/gui/multiplayer_lobby.gui
+# mod: in_game/gui/cm_cmf_vanilla_type_updates.gui
+
+template unique_content_type_category_header_bg {
+	widget = {
+		size = { 100% 100% }
+		using = bg_card_header_01_advances
+		visible = "[UniqueContentTypeCategory.IsHeaderColor('society')]"
+
+		blockoverride "graphical_culture_pattern_texture" {
+			texture = "[GetGraphicalCultureTextureForCountry('header_pattern', Country.Self)]"
+		}
+	}
+
+	widget = {
+		size = { 100% 100% }
+		using = bg_card_header_01_government
+		visible = "[UniqueContentTypeCategory.IsHeaderColor('government')]"
+
+		blockoverride "graphical_culture_pattern_texture" {
+			texture = "[GetGraphicalCultureTextureForCountry('header_pattern', Country.Self)]"
+		}
+	}
+
+	widget = {
+		size = { 100% 100% }
+		using = bg_card_header_01_military
+		visible = "[UniqueContentTypeCategory.IsHeaderColor('military')]"
+
+		blockoverride "graphical_culture_pattern_texture" {
+			texture = "[GetGraphicalCultureTextureForCountry('header_pattern', Country.Self)]"
+		}
+	}
+
+	widget = {
+		size = { 100% 100% }
+		using = bg_card_header_01_production
+		visible = "[UniqueContentTypeCategory.IsHeaderColor('production')]"
+
+		blockoverride "graphical_culture_pattern_texture" {
+			texture = "[GetGraphicalCultureTextureForCountry('header_pattern', Country.Self)]"
+		}
+	}
+
+	widget = {
+		size = { 100% 100% }
+		using = bg_card_header_01_diplomacy
+		visible = "[UniqueContentTypeCategory.IsHeaderColor('diplomacy')]"
+
+		blockoverride "graphical_culture_pattern_texture" {
+			texture = "[GetGraphicalCultureTextureForCountry('header_pattern', Country.Self)]"
+		}
+	}
+
+	widget = {
+		size = { 100% 100% }
+		using = bg_card_header_01_hre
+		visible = "[UniqueContentTypeCategory.IsHeaderColor('situations')]"
+
+		blockoverride "graphical_culture_pattern_texture" {
+			texture = "[GetGraphicalCultureTextureForCountry('header_pattern', Country.Self)]"
+		}
+	}
+}

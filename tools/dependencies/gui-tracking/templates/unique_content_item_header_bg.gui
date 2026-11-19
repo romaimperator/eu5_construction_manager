@@ -1,4 +1,4 @@
-# vanilla: in_game/gui/multiplayer_lobby.gui
+﻿# vanilla: in_game/gui/multiplayer_lobby.gui
 # mod: in_game/gui/cm_cmf_vanilla_type_updates.gui
 
 template unique_content_item_header_bg {

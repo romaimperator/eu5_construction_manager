@@ -84,6 +84,20 @@
       "tracking_path": "tools/dependencies/gui-tracking/templates/unique_content_item_header_bg.gui",
       "vanilla_file": "in_game/gui/multiplayer_lobby.gui"
     },
+    "template:unique_content_type_category_header_bg": {
+      "base_widget": null,
+      "mod_file": "in_game/gui/cm_cmf_vanilla_type_updates.gui",
+      "namespace": null,
+      "tracking_path": "tools/dependencies/gui-tracking/templates/unique_content_type_category_header_bg.gui",
+      "vanilla_file": "in_game/gui/multiplayer_lobby.gui"
+    },
+    "template:unique_content_type_category_tooltip_template": {
+      "base_widget": null,
+      "mod_file": "in_game/gui/cm_cmf_vanilla_type_updates.gui",
+      "namespace": null,
+      "tracking_path": "tools/dependencies/gui-tracking/templates/unique_content_type_category_tooltip_template.gui",
+      "vanilla_file": "in_game/gui/multiplayer_lobby.gui"
+    },
     "template:urban_rights_location_card": {
       "base_widget": null,
       "mod_file": "in_game/gui/cm_cmf_vanilla_type_updates.gui",
@@ -210,11 +224,32 @@
       "tracking_path": "tools/dependencies/gui-tracking/types/short_dlc_banner.gui",
       "vanilla_file": "in_game/gui/multiplayer_lobby.gui"
     },
+    "type:siege_block": {
+      "base_widget": "vbox",
+      "mod_file": "in_game/gui/cm_cmf_vanilla_type_updates.gui",
+      "namespace": "SingleUnitWindowTypes",
+      "tracking_path": "tools/dependencies/gui-tracking/types/siege_block.gui",
+      "vanilla_file": "in_game/gui/single_unit_window.gui"
+    },
     "type:unique_content_item_specific": {
       "base_widget": "widget",
       "mod_file": "in_game/gui/cm_cmf_vanilla_type_updates.gui",
       "namespace": "MultiplayerLobby",
       "tracking_path": "tools/dependencies/gui-tracking/types/unique_content_item_specific.gui",
+      "vanilla_file": "in_game/gui/multiplayer_lobby.gui"
+    },
+    "type:unique_content_type_category_square_item": {
+      "base_widget": "widget",
+      "mod_file": "in_game/gui/cm_cmf_vanilla_type_updates.gui",
+      "namespace": "MultiplayerLobby",
+      "tracking_path": "tools/dependencies/gui-tracking/types/unique_content_type_category_square_item.gui",
+      "vanilla_file": "in_game/gui/multiplayer_lobby.gui"
+    },
+    "type:unique_content_type_category_wooden_square_item": {
+      "base_widget": "unique_content_type_category_square_item",
+      "mod_file": "in_game/gui/cm_cmf_vanilla_type_updates.gui",
+      "namespace": "MultiplayerLobby",
+      "tracking_path": "tools/dependencies/gui-tracking/types/unique_content_type_category_wooden_square_item.gui",
       "vanilla_file": "in_game/gui/multiplayer_lobby.gui"
     },
     "type:unit_action_category": {

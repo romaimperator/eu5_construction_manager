@@ -1,0 +1,14 @@
+﻿# vanilla: in_game/gui/multiplayer_lobby.gui
+# mod: in_game/gui/cm_cmf_vanilla_type_updates.gui
+
+	type unique_content_type_category_wooden_square_item = unique_content_type_category_square_item {
+		blockoverride "unique_content_type_category_frame_background" {
+			using = bg_cabinet_card_frame
+		}
+
+		blockoverride "unique_content_type_category_icon_background" {
+			using = bg_circle_piechart_big
+
+			blockoverride "inner_circle_piechart" {}
+		}
+	}

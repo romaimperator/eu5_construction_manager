@@ -1,0 +1,948 @@
+﻿# vanilla: in_game/gui/single_unit_window.gui
+# mod: in_game/gui/cm_cmf_vanilla_type_updates.gui
+
+	type siege_block = vbox {
+		visible = "[Siege.IsSiege]"
+		layoutpolicy_horizontal = expanding
+		using = bg_paper_card
+		using = bg_cabinet_card_frame
+		margin = { 5 5 }
+		spacing = 1
+
+		#TITLE
+		widget = {
+			layoutpolicy_horizontal = expanding
+			size = { -1 30 }
+			using = bg_card_header_01_military
+
+			background = {
+				texture = "gfx/interface/component_decoration/declare_war_header.dds"
+				texture_density = 2
+				spriteType = corneredstretched
+				spriteborder = { 25 0 }
+				frame_grid = {3 1}
+				margin = {0 9}
+				margin_right = 17
+				frame = 3
+
+				modify_texture = {
+					using = overlay_cloth_texture
+					blend_mode = overlay
+					alpha = 0.2
+				}
+			}
+
+			hbox = {
+				margin = { 8 5 }
+				margin_right = 15
+				spacing = 5
+				text_single = {
+					visible = "[Not(Siege.GetLocation.HasCombat)]"
+					layoutpolicy_horizontal = expanding
+					size = { -1 20 }
+					autoresize = no
+					raw_text = "[siege_icon] [Siege.GetName]"
+					align = left|nobaseline
+				}
+
+				text_single = {
+					visible = "[Siege.GetLocation.HasCombat]"
+					maximumsize = { 290 20 }
+					text = "[Siege.GetName]"
+					align = left|nobaseline
+				}
+
+				text_single = {
+					visible = "[Siege.GetLocation.HasCombat]"
+					align = nobaseline
+					maximumsize = { 80 -1 }
+					text = "SIEGE_INTERRUPTED"
+					default_format = "#color_red"
+				}
+				expand = {}
+				text_single = {
+					text = "SIEGE_STARTED_DATE"
+					align = nobaseline
+					maximumsize = { 200 -1 }
+				}
+			}
+		}
+
+		# ATTACKER
+		widget = {
+			layoutpolicy_horizontal = expanding
+			size = { -1 65 }
+			allow_outside = yes
+			hbox = {
+				allow_outside = yes
+				widget = {
+					size = { 90 65 }
+					allow_outside = yes
+					country_flag_mid = {
+						size = { 100 67 }
+						parentanchor = center
+						visible = "[Siege.GetBesieger.IsValid]"
+						datacontext = "[Siege.GetBesieger]"
+					}
+				}
+
+				vbox = {
+					using = layoutpolicy_expanding
+
+					hbox = {
+						using = layoutpolicy_expanding
+						spacing = 5
+						margin = { 5 2 }
+						background = {
+							using = color_black_texture
+							alpha = 0.3
+							margin_right = 1
+						}
+
+						#mirar primer si jhi ha una moral general i sino pillar la de la unitat del commander i sino la primera unitat
+						text_single = {
+							visible = "[Siege.GetCommander.IsValid]"
+							text = "[general_icon] [Siege.GetCommander.GetShortName]"
+							layoutpolicy_horizontal = expanding
+							size = { -1 20 }
+							autoresize = no
+							align = left|nobaseline
+						}
+
+						text_single = {
+							visible = "[Not(Siege.GetCommander.IsValid)]"
+							text = "ATTACKER"
+							layoutpolicy_horizontal = expanding
+							size = { -1 20 }
+							autoresize = no
+							align = left|nobaseline
+						}
+						
+						ui_direction_button = {
+							visible = "[And( IsInSameWarAsSiegeOwner(Siege.Self),And(Not(ObjectsEqual(Siege.GetBesieger.GetCountry, Player.Self)), Not(ObjectsEqual(Siege.GetLocation.GetOwner, Player.Self))))]"
+							size = { 25 25 }
+							enabled = "[CanAssumeControlSiege(Siege.Self)]"
+							using = bg_circle
+			
+							tooltipwidget = {
+								SimpleContextualTooltipType = {
+									blockoverride "title_icon" {
+										icon = {
+											using = tooltip_title_icon_size
+											texture = "gfx/interface/icons/flat_icons/military/assume_siege.dds"
+											texture_density = 2
+											alpha = 1
+										}
+									}
+									lowpriotextcontext =  "[GetAssumeControlSiegeTooltip(Siege.Self)]"
+								}
+							}
+							action_tooltip = {
+								click_type = left
+								click_mode = single
+								title = "ASSUME_CONTROL_TT"
+								on_action = "[AssumeControlSiege(Siege.Self)]"
+								enabled = "[CanAssumeControlSiege(Siege.Self)]"
+							}
+						}
+						
+						header_button_left = {
+							visible = "[And(Not(IsInSameWarAsSiegeOwner(Siege.Self)), And(Not(ObjectsEqual(Siege.GetBesieger.GetCountry, Player.Self)), Not(ObjectsEqual(Siege.GetLocation.GetOwner, Player.Self))))]"
+							size = { 25 25 }
+							enabled = "[CanTakeOverSiege(Siege.Self)]"
+							action_tooltip = {
+								click_type = left
+								click_mode = single
+								title = "ASSUME_CONTROL_TT"
+								conditions = "[GetTakeOverSiegeTooltip(Siege.Self)]"
+								on_action = "[TakeOverSiege(Siege.Self)]"
+								enabled = no
+							}
+							tooltipwidget = {
+								ContextualTooltipType = {
+									blockoverride "title_text" {
+										text = "TAKE_OVER_TT"
+									}
+									blockoverride "title_icon" {
+										icon = {
+											using = tooltip_title_icon_size
+											using = icon_fortification
+											texture_density = 2
+											alpha = 1
+										}
+									}
+									blockoverride "concept_link" {
+										text = "[siege|e]"
+									}
+		
+									blockoverride "tooltip_content" {
+										TooltipTextBlock = {
+											blockoverride "text" {
+												text = "TAKE_OVER_DRO"
+											}
+										} 
+									}
+								}
+							}
+							blockoverride "icon_texture" {
+								texture = "gfx/interface/icons/flat_icons/military/assume_siege.dds"
+							}
+							blockoverride "button_icon_stretch_sprite" {}
+							blockoverride "header_button_frame_inner" {visible = no}
+							blockoverride "header_button_icon_size" { 
+								size = { 25 25 }
+							}
+							blockoverride "icon_overlay" {}
+							blockoverride "header_button_text_layout" {}
+							blockoverride "icon_overlay" {}
+						}
+		
+						header_button_left = {
+							visible = "[ObjectsEqual(Siege.GetBesieger.GetCountry, Player.Self)]"
+							size = {25 25}
+							enabled = "[CanAssaultSiege(Siege.Self)]"
+							action_tooltip = {
+								click_type = left
+								click_mode = single
+								title = "ASSAULT_ORDER_TT"
+								on_action = "[AssaultSiege(Siege.Self)]"
+								enabled = "[CanAssaultSiege(Siege.Self)]"
+							}
+							tooltipwidget = {
+								ContextualTooltipType = {
+									blockoverride "title_icon" {
+										icon = {
+											using = tooltip_title_icon_size
+											using = icon_fortification
+											texture_density = 2
+											alpha = 1
+										}
+									}
+		
+									blockoverride "title_text" {
+										text = "ASSAULT_ORDER_TT"
+									}
+		
+									blockoverride "concept_link" {
+										text = "[assault|e]"
+									}
+		
+									blockoverride "tooltip_content" {
+		
+										TooltipTextBlock = {
+											textcontext = "[Siege.GetAssaultOddsInfo]"
+										}
+		
+										TooltipFlavorTextBlock = {
+											blockoverride "text" {
+												text = "ASSAULT_ORDER"
+											}
+										}
+									}
+								}
+							}
+							blockoverride "icon_texture" {
+								texture = "gfx/interface/buttons/flats/order_assault.dds"
+							}
+							blockoverride "button_icon_stretch_sprite" {}
+							blockoverride "header_button_frame_inner" {visible = no}
+							blockoverride "header_button_icon_size" { size = { 25 25 } }
+							blockoverride "header_button_text_layout" {}
+						}
+					}
+
+					widget = {
+						layoutpolicy_horizontal = expanding
+						size = { -1 35 }
+						
+						hbox = {
+							margin = { 7 0 }
+							spacing = 5
+
+							piechart = {
+								size = { 26 26 }
+								using = piechart_angles
+								using = bg_circle_piechart
+								tooltipwidget = {
+									SimpleContextualTooltipType = {
+										blockoverride "title_icon" {
+											icon = {
+												using = tooltip_title_icon_size
+												texture = "gfx/interface/icons/flat_icons/military/army_morale.dds"
+											}
+										}
+
+										blockoverride "concept_link" {
+											text = "[morale|e]"
+										}
+
+										lowpriotextcontext = "[Siege.GetMoraleTooltip]"
+									}
+								}
+								icon = {
+									texture = "gfx/interface/pie_charts/pie_chart_alpha_80.dds"
+									size = { 97% 97% }
+									parentanchor = center
+									color = { 0 0 0 1 }
+								}
+	
+								pieslice_no_highlight = {
+									texture = "gfx/interface/pie_charts/pie_chart_alpha_80.dds"
+									value = "[Siege.GetMoralePercent]"
+									color = { 0.3 0.8 0.3 1 }
+								}
+	
+								pieslice_no_highlight = {
+									texture = "gfx/interface/pie_charts/pie_chart_alpha_80.dds"
+									value = "[Subtract_float('(float)100.0', Siege.GetMoralePercent)]"
+									color = { 0.3 0.3 0.3 1 }
+								}
+	
+								icon = {
+									size = { 68% 68% }
+									parentanchor = center
+									texture = "gfx/interface/icons/unit_view/morale.dds"
+									texture_density = 2
+								}
+							}
+
+							hbox = {
+								margin_right = 6
+								spacing = 3
+								tooltipwidget = {
+									SimpleContextualTooltipType = {									
+										blockoverride "title_icon" {
+											icon = {
+												using = tooltip_title_icon_size
+												using = army_strength_texture
+												texture_density = 2
+												alpha = 1
+											}
+										}
+										
+										blockoverride "concept_link" {
+											text = "[siege|e]"
+										}
+				
+										lowpriotextcontext =  "[Siege.GetBesiegerStrengthTooltip]"
+				
+										blockoverride "tooltip_extra_content" {
+											TooltipTextBlock = {
+												blockoverride "text" {
+													text = "[Siege.GetCommanderTooltip]"
+												}
+											}
+										}
+									}
+								}
+				
+								text_single = {
+									maximumsize = { 40 15 }
+									text = "[Siege.GetBesiegerVisualStrength]"
+									align = right|nobaseline
+									fontsize = 14
+								}
+				
+								icon = {
+									size = {20 20}
+									using = army_strength_texture
+								}
+							}
+				
+							hbox = {
+								spacing = 10
+								datamodel = "[DataModelFirst(Siege.GetUnits,'(int32)2')]"
+								item = {
+									widget = {
+										tooltipwidget = {
+											using = Unit_tooltip
+										}
+										size = {81 30}
+										hbox = {
+											margin = {3 3}
+											using = bg_text_mask_container_brown
+											country_flag_small = {
+												datacontext = "[Unit.GetCountry]"
+											}
+				
+											hbox = {
+												margin = { 0 2 }
+												margin_left = 4
+												using = bg_unit_block
+												blockoverride "unit_block_color" {
+													using = marker_siege_side_color
+													
+													modify_texture = {
+														using = color_dark_blue_texture
+														blend_mode = multiply
+														alpha = 0.5
+													}
+												}
+												blockoverride "marker_siege_color_blend" {
+													blend_mode = multiply
+													alpha = 1
+												}
+				
+												text_single = {
+													size = {35 20}
+													margin_left = 2
+													fontsize = 13
+													autoresize = no
+													align = nobaseline
+													text = "[Unit.GetVisualStrength]"
+												}
+											}
+										}
+									}
+								}
+							}
+				
+							expand = {}
+				
+							text_single = {
+								margin = {5 3}
+								using = Font_Type_Headers
+								raw_text = "+[Subtract_int32(GetDataModelSize(Siege.GetUnits), '(int32)2')]"
+								align = nobaseline
+								visible = "[GreaterThan_int32(GetDataModelSize(Siege.GetUnits), '(int32)2')]"
+								using = bg_text_mask_container_brown
+								tooltipwidget = {
+									ContextualTooltipType = {
+										blockoverride "title_text" {
+											text = "[Siege.GetName]"
+										}
+								
+										blockoverride "concept_link" {
+											text = "[units|e]"
+										}
+										
+										blockoverride "title_icon" {
+											icon = {
+												using = tooltip_title_icon_size
+												texture = "gfx/interface/icons/outliner/categories/sieges.dds"
+												glow = {
+													name = "drop_shadow"
+													glow_radius = 3
+													color = {0.0 0.0 0.0 1.0}
+													alpha = 0.4
+												}
+											}
+										}
+										
+										blockoverride "tooltip_content" {
+											TooltipScrolledContentSection = {
+												blockoverride "block_scrollarea" {
+													maximumsize = { -1 400 }
+												}
+									
+												blockoverride "section_content" {
+													vbox = {
+														set_parent_dimension_to_minimum = height
+														layoutpolicy_horizontal = expanding
+									
+														datamodel = "[DataModelSkipFirst(Siege.GetUnits, '(int32)3')]"
+														item = {
+															widget = {
+																tooltipwidget = {
+																	using = Unit_tooltip
+																}
+																size = {94 25}
+																hbox = {
+																	country_flag_small = {
+																		datacontext = "[Unit.GetCountry]"
+																	}
+									
+																	hbox = {
+																		margin = { 2 0 }
+																		using = bg_unit_block
+																		blockoverride "unit_block_color" {
+																			using = marker_siege_side_color
+																			
+																			modify_texture = {
+																				using = color_dark_blue_texture
+																				blend_mode = multiply
+																				alpha = 0.5
+																			}
+																		}
+																		blockoverride "marker_siege_color_blend" {
+																			blend_mode = multiply
+																			alpha = 1
+																		}
+									
+																		text_single = {
+																			size = {35 20}
+																			fontsize = 13
+																			autoresize = no
+																			align = nobaseline
+																			text = "[Unit.GetVisualStrength]"
+																		}
+									
+																		icon = {
+																			size = {20 20}
+																			using = army_strength_texture
+																		}
+																	}
+																}
+															}
+														}
+													}
+												}
+											}
+										}
+									}
+								}
+								blockoverride "number_container_alpha" {
+									alpha = 0.5
+								}
+								blockoverride "number_container_color" {
+									modify_texture = {
+										using = color_bg_blue_texture
+										blend_mode = multiply
+									}
+								}
+							}
+
+							# ATTRITION
+							hbox = {
+								spacing = 2
+								tooltipwidget = {
+									SimpleContextualStringPairTooltipType = {
+										blockoverride "title_icon" {
+											icon = {
+												using = tooltip_title_icon_size
+												texture = "gfx/interface/icons/location_icons/attrition.dds"
+											}
+										}
+										blockoverride "concept_link" {
+											text = "[attrition|e]"
+										}
+										lowpriotextcontext =  "[Location.GetAttritionDescriptionForCountry(Siege.GetBesieger.GetCountry)]"
+									}
+								}
+								text_single = {
+									maximumsize = { 40 20 }
+									text = "[Location.GetAppliedAttrition(Siege.GetBesieger.GetCountry)|=-1/%]"
+									align = right|nobaseline
+									fontsize = 14
+								}
+
+								icon = {
+									size = { 20 20 }
+									texture = "gfx/interface/icons/location_icons/attrition.dds"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		#MIDDLE INFO
+		widget = {
+			layoutpolicy_horizontal = expanding
+			size = { -1 90 }
+			using = bg_card_header_01_military
+
+			hbox = {
+				margin = { 5 0 }
+				margin_right = 8
+
+				hbox = {
+					SiegeProgress = {
+						size = { 80 80 }
+						blockoverride "siege_progress_icon"{
+							siege_icon = {
+								parentanchor = center
+							}
+						}
+					}
+
+					text_single = {
+						text = "[Siege.GetFallChance|2%]"
+						maximumsize = { 80 -1 }
+						align = left|nobaseline
+						tooltipwidget = {
+							using = SiegeOutcome_tooltip
+						}
+						using = bg_text_mask_container_dark_brown
+						using = bg_cabinet_card_frame
+						margin = { 7 7 }
+						fontsize = 18
+					}
+				}
+
+				expand = {}
+
+				# MODIFIERS INFO
+				hbox = {
+					tooltipmeta = {
+						texture = "gfx/interface/icons/flat_icons/siege_occupation/siege.dds"
+						game_concept = "[siege|e]"
+					}
+					spacing = 11
+					margin = {10 10}
+					margin_left = 25
+
+					
+					background = {
+						texture = "gfx/interface/component_tiles/military_modifiers_container.dds"
+						texture_density = 2
+						spriteType = Corneredstretched
+						spriteborder = { 25 0 }
+					}
+					
+					# DICE
+					siege_modifier = {
+						blockoverride "siege_modifier_icon" {
+							using = icon_chance
+						}
+						blockoverride "siege_modifier_text" {
+							text = "[Siege.GetLastSiegeDiceRoll]"
+						}
+						blockoverride "siege_modifier_tooltip" {
+							tooltipwidget = {
+								SimpleContextualTooltipType = {
+									blockoverride "title_icon" {
+										icon = {
+											using = tooltip_title_icon_size
+											using = icon_chance
+										}
+									}
+									blockoverride "concept_link" {
+										text = "[dice|E]"
+									}
+									lowpriotextcontext =  "SIEGE_LAST_DICE_ROLL"
+								}
+							}
+						}
+					}
+
+					# ACCUMULATION
+					siege_modifier = {
+						blockoverride "siege_modifier_icon" {
+							texture = "gfx/interface/icons/flat_icons/siege_occupation/siege_accumulation.dds"
+						}
+						blockoverride "siege_modifier_text" {
+							text = "[Siege.GetSiegeMemory|Y]"
+						}
+						blockoverride "siege_modifier_tooltip" {
+							tooltipwidget = {
+								SimpleContextualTooltipType = {
+									blockoverride "title_icon" {
+										icon = {
+											using = tooltip_title_icon_size
+											texture = "gfx/interface/icons/flat_icons/siege_occupation/siege_accumulation.dds"
+										}
+									}
+									blockoverride "concept_link" {
+										text = "[siege|E]"
+									}
+									lowpriotextcontext =  "SIEGE_MEMORY"
+								}
+							}
+						}
+					}
+
+					# FORT IMPACT
+					siege_modifier = {
+						blockoverride "siege_modifier_icon" {
+							using = icon_fortification
+						}
+						blockoverride "siege_modifier_text" {
+							text = "[Siege.GetFortLevelImpact|=-+]"
+						}
+						blockoverride "siege_modifier_tooltip" {
+							tooltipwidget = {
+								SimpleContextualTooltipType = {
+									blockoverride "title_icon" {
+										icon = {
+											using = tooltip_title_icon_size
+											using = icon_fortification
+											texture_density = 2
+										}
+									}
+									blockoverride "concept_link" {
+										text = "[siege|E]"
+									}
+									lowpriotextcontext =  "SIEGE_FORT_IMPACT"
+								}
+							}
+						}
+					}
+
+					# ARTILLERY IMPACT
+					siege_modifier = {
+						blockoverride "siege_modifier_icon" {
+							texture = "gfx/interface/icons/flat_icons/siege_occupation/artillery_2.dds"
+						}
+						blockoverride "siege_modifier_text" {
+							text = "[Siege.GetArtilleryImpact|=+]"
+						}
+						blockoverride "siege_modifier_tooltip" {
+							tooltipwidget = {
+								SimpleContextualStringPairTooltipType = {
+									blockoverride "title_text" {
+										text = "game_concept_artillery_bonus"
+									}
+									blockoverride "title_icon" {
+										icon = {
+											using = tooltip_title_icon_size
+											texture = "gfx/interface/icons/flat_icons/siege_occupation/artillery_2.dds"
+										}
+									}
+									blockoverride "concept_link" {
+										text = "[artillery_bonus|E]"
+									}
+									lowpriotextcontext =  "[Siege.GetArtilleryImpactInfo]"
+								}
+							}
+						}
+					}
+
+					# NUM OF BREACH
+					siege_modifier = {
+						blockoverride "siege_modifier_icon" {
+							texture = "gfx/interface/icons/flat_icons/siege_occupation/brokenwalls.dds"
+						}
+						blockoverride "siege_modifier_text" {
+							text = "[Siege.GetNumOfBreach|=+]"
+						}
+						blockoverride "siege_modifier_tooltip" {
+							tooltipwidget = {
+								SimpleContextualTooltipType = {
+									blockoverride "title_icon" {
+										icon = {
+											using = tooltip_title_icon_size
+											texture = "gfx/interface/icons/flat_icons/siege_occupation/brokenwalls.dds"
+										}
+									}
+									blockoverride "concept_link" {
+										text = "[siege|E]"
+									}
+									lowpriotextcontext =  "SIEGE_BREACH"
+								}
+							}
+						}
+					}
+
+					# PORT BLOCKADED
+					siege_modifier = {
+						visible = "[Siege.GetLocation.HasPort]"
+						blockoverride "siege_modifier_icon" {
+							texture = "gfx/interface/icons/flat_icons/siege_occupation/blockade_2.dds"
+						}
+						blockoverride "siege_modifier_text" {
+							text = "[Siege.GetBlockadeImpact|=+]"
+						}
+						blockoverride "siege_modifier_tooltip" {
+							tooltipwidget = {
+								SimpleContextualTooltipType = {
+									blockoverride "title_icon" {
+										icon = {
+											using = tooltip_title_icon_size
+											texture = "gfx/interface/icons/flat_icons/siege_occupation/blockade_2.dds"
+										}
+									}
+									lowpriotextcontext =  "SIEGE_BLOCKADE"
+								}
+							}
+						}
+					}
+				}
+
+				vbox = {
+					layoutpolicy_vertical = expanding
+					margin = { 0 15 }
+					margin_left = 10
+
+					tooltipwidget = {
+						using = SiegePhase_tooltip
+					}
+
+					hbox = {
+						spacing = 2
+						margin = {2 2}
+						icon = {
+							size = { 20 20 }
+							texture = "gfx/interface/icons/diplomatic_actions/ongoing_diplomatic_actions.dds"
+						}
+
+						text_single = {
+							text = "SIEGE_PHASE_SIZE_SHORT"
+							size = { 50 20 }
+							autoresize = no
+							align = left|nobaseline
+						}
+						using = bg_text_mask_container_brown
+					}
+
+					expand = {}
+
+					hbox = {
+						spacing = 2
+						margin = {2 2}
+						using = bg_text_mask_container_brown
+						icon = {
+							size = { 20 20 }
+							texture = "gfx/interface/icons/military_army/fort_defense.dds"
+						}
+
+						text_single = {
+							text = "[Siege.GetSiegeFortDefenseDifference|=0%]"
+							size = { 50 20 }
+							autoresize = no
+							align = left|nobaseline
+						}
+					}
+				}
+			}
+		}
+
+		# DEFENDER
+		widget = {
+			layoutpolicy_horizontal = expanding
+			size = { -1 65 }
+			allow_outside = yes
+			hbox = {
+				allow_outside = yes
+				widget = {
+					size = { 90 65 }
+					allow_outside = yes
+					country_flag_mid = {
+						size = { 100 67 }
+						parentanchor = center
+						visible = "[Siege.GetSiegeDefender.IsValid]"
+						datacontext = "[Siege.GetSiegeDefender]"
+					}
+				}
+
+				vbox = {
+					using = layoutpolicy_expanding
+					widget = {
+						layoutpolicy_horizontal = expanding
+						size = { -1 35 }
+						
+						hbox = {
+							spacing = 5
+							margin = { 7 0 }
+							datacontext = "[Siege.GetLocation]"
+							tooltipwidget = {
+								using = Garrison_tooltip
+							}
+	
+							piechart = {
+								size = { 26 26 }
+								using = piechart_angles
+								using = bg_circle_piechart
+								icon = {
+									texture = "gfx/interface/pie_charts/pie_chart_alpha_80.dds"
+									size = { 97% 97% }
+									parentanchor = center
+									color = { 0 0 0 1 }
+								}
+	
+								pieslice_no_highlight = {
+									texture = "gfx/interface/pie_charts/pie_chart_alpha_80.dds"
+									value = "[FixedPointToFloat(Siege.GetDefenderMoralePercent)]"
+									color = { 0.3 0.8 0.3 1 }
+								}
+	
+								pieslice_no_highlight = {
+									texture = "gfx/interface/pie_charts/pie_chart_alpha_80.dds"
+									value = "[Subtract_float('(float)1.0', FixedPointToFloat(Siege.GetDefenderMoralePercent))]"
+									color = { 0.3 0.3 0.3 1 }
+								}
+	
+								icon = {
+									size = { 68% 68% }
+									parentanchor = center
+									texture = "gfx/interface/icons/unit_view/morale.dds"
+									texture_density = 2
+								}
+							}
+							
+							text_single = {
+								maximumsize = { 50 20 }
+								raw_text = "[Location.GetGarrison]/[Location.GetMaxGarrison]"
+								align = right|nobaseline
+								fontsize = 14
+							}
+	
+							icon = {
+								size = {20 20}
+								using = army_strength_texture
+							}
+	
+							expand = {}
+	
+							hbox = {
+	
+								text_single = {
+									visible = "[GreaterThan_int32(Location.GetFortLevel, '(int32)0' )]"
+									text = "[Location.GetRomanFortLevel]"
+									size = { 20 20 }
+									autoresize = no
+									align = center
+								}
+							
+								icon = {
+									size = { 20 20 }
+									texture = "[GetConceptTexture('fort')]"
+									texture_density = 2
+								}
+							}
+						}
+					}
+
+					hbox = {
+						using = layoutpolicy_expanding
+						spacing = 5
+						margin = { 5 2 }
+
+						background = {
+							using = color_black_texture
+							alpha = 0.3
+							margin_right = 1
+						}
+
+						text_single = {
+							text = "DEFENDER"
+							layoutpolicy_horizontal = expanding
+							size = { -1 20 }
+							autoresize = no
+							align = left|nobaseline
+						}
+						
+						garrison_sortie_button = {
+							tooltipwidget = {
+								ContextualTooltipType = {
+									blockoverride "title_text" {
+										text = "GARRISON_SORTIE_TT"
+									}
+									blockoverride "title_icon" {
+										icon = {
+											using = tooltip_title_icon_size
+											texture = "gfx/interface/icons/flat_icons/sortie_garrison.dds"												
+										}
+									}
+									blockoverride "concept_link" {
+										text = "[siege|e]"
+									}
+		
+									blockoverride "tooltip_content" {
+										TooltipTextBlock = {
+											blockoverride "text" {
+												text = "garrison_sortie_desc"
+											}
+										} 
+									}
+								}
+							}
+							visible = "[Siege.GetSiegeDefender.IsPlayer]"
+							size = {25 25}
+						}
+					}
+				}
+			}
+		}
+	}

@@ -1,0 +1,33 @@
+﻿# vanilla: in_game/gui/multiplayer_lobby.gui
+# mod: in_game/gui/cm_cmf_vanilla_type_updates.gui
+
+template unique_content_type_category_tooltip_template {
+	ContextualTooltipType = {
+		blockoverride "title_icon" {
+			icon = {
+				using = tooltip_title_icon_size
+				texture = "[GetConceptTexture_StringView(UniqueContentTypeCategory.GetConceptKey)]"
+			}
+		}
+
+		blockoverride "title_text" {
+			text = "CONTENT"
+		}
+
+		blockoverride "concept_link" {
+			raw_text = "[UniqueContentTypeCategory.GetPluralConcept.GetName|e]"
+		}
+
+		blockoverride "tooltip_content" {
+			TooltipScrolledContentSection = {
+				blockoverride "section_content" {
+					margin_right = 10
+					datamodel = "[UniqueContentTypeCategory.GetItems]"
+					item = {
+						unique_content_item = {}
+					}
+				}
+			}
+		}
+	}
+}

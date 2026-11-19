@@ -1,0 +1,129 @@
+﻿# vanilla: in_game/gui/multiplayer_lobby.gui
+# mod: in_game/gui/cm_cmf_vanilla_type_updates.gui
+
+	type unique_content_type_category_square_item = widget {
+		block "unique_content_type_category_size" {
+			size = { 90 104 }
+		}
+
+		vbox = {
+			margin = { 4 0 }
+			margin_top = 4
+			block "country_culture_datacontext" {}
+
+			widget = {
+				layoutpolicy_horizontal = expanding
+				size = { -1 15 }
+			}
+
+			widget = {
+				using = layoutpolicy_expanding
+				using = bg_paper_card
+
+				vbox = {
+					widget = {
+						layoutpolicy_horizontal = expanding
+						size = { -1 21 }
+						
+						block "unique_content_type_category_header" {
+							using = bg_card_header_01_geopolitics
+							blockoverride "graphical_culture_pattern_texture" {
+								texture = "[GetGraphicalCultureTextureForCountry('header_pattern', Country.Self)]"
+							}
+						}
+					}
+
+					expand = {}
+
+					widget = {
+						layoutpolicy_horizontal = expanding
+						size = { -1 25 }
+						
+						block "unique_content_type_category_header" {
+							using = bg_card_header_01_geopolitics
+							blockoverride "graphical_culture_pattern_texture" {
+								texture = "[GetGraphicalCultureTextureForCountry('header_pattern', Country.Self)]"
+							}
+						}
+					}
+				}
+
+				widget = {
+					size = { 100% 100% }
+
+					block "unique_content_type_category_frame_background" {
+						background = {
+							using = bg_specialregiment_frame_gold_texture
+						}
+					}
+				}
+			}
+		}
+
+		vbox = {
+			layoutpolicy_horizontal = expanding
+			parentanchor = left|vcenter
+			margin = { 7 0 }
+			margin_top = 5
+			margin_bottom = 2
+			widget = {
+				size = { 40 40 }
+
+				block "unique_content_type_category_icon_background" {
+					background = {
+						texture = "gfx/interface/buttons/bg_button_big.dds"
+						modify_texture = {
+							using = color_bg_blue_texture
+							blend_mode = multiply
+						}
+					}
+
+					background = {
+						using = bg_specialbuildings_frame_gold_texture
+					}
+				}
+
+				icon = {
+					parentanchor = center
+					size = { 75% 75% }
+					block "unique_content_type_category_icon" {
+						texture = "[GetConceptTexture_StringView(UniqueContentTypeCategory.GetConceptKey)]"
+					}
+				}
+			}
+
+			vbox = {
+				using = layoutpolicy_expanding
+				
+				text_single = {
+					using = layoutpolicy_expanding
+					autoresize = no
+					multiline = yes
+					using = Font_Size_Very_Small
+					align = center
+					block "unique_content_type_category_title_text" {
+						raw_text = "[UniqueContentTypeCategory.GetPluralConcept.GetNameWithNoTooltip|e]"
+					}
+				}
+
+				expand = {}
+
+				text_single = {
+					layoutpolicy_horizontal = expanding
+					size = { -1 25 }
+					autoresize = no
+					using = Font_Size_Small
+					align = center
+					block "unique_content_type_category_text" {
+						text = "[GetDataModelSize(UniqueContentTypeCategory.GetItems)|L]"
+					}
+				}
+			}
+
+			block "unique_content_type_category_tooltip" {
+				tooltipwidget = {
+					using = unique_content_type_category_tooltip_template
+				}
+			}
+		}
+	}
