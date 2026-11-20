@@ -1,8 +1,8 @@
 ﻿l_russian:
-  search_filter_location_has_auto_expand_rgo_name: "Авторасширение R.G.O. включено"
+  search_filter_location_has_auto_expand_rgo_name: "Авторасширение Р.Г.О. включено"
   search_filter_location_has_auto_expand_rgo_desc: "Показать локации с включенным авторасширением [rgo|e]"
 
-  search_filter_location_not_has_auto_expand_rgo_name: "Авторасширение Р.С.О. отключено"
+  search_filter_location_not_has_auto_expand_rgo_name: "Авторасширение Р.Г.О. отключено"
   search_filter_location_not_has_auto_expand_rgo_desc: "Показать локации с отключенным авторасширением [rgo|e]"
 
 
@@ -25,7 +25,7 @@
   search_filter_cm_building_level_name: "Уровень здания"
   search_filter_cm_building_level_desc: "Показывать здания в указанном диапазоне уровней"
   search_filter_cm_building_level_format: "$VAL|0$"
-  search_filter_cm_location_food_potential_name: "Продовольственный потенциал на уровень РДО"
+  search_filter_cm_location_food_potential_name: "Продовольственный потенциал на уровень РГО"
   search_filter_cm_location_food_potential_desc: "Показывает локации с продовольственным потенциалом на уровень [rgo|e] в пределах указанного диапазона. Использует те же значения, что и режим карты «Продовольственный потенциал» (макс. 45 в лучших обычных сельских RGO, производящих продовольствие; выше для локаций с редкими статичными особенностями)."
   search_filter_cm_location_food_potential_format: "$VAL|0$"
   search_filter_cm_location_rgo_value_name: "Ценность РГО"

@@ -22,7 +22,7 @@
  cm_location_food_potential_auto_food_legend_key: "已启用粮食自动扩展 (条纹)"
  cm_location_food_potential_bright_green_legend_key: "45 (最大可能)"
  cm_location_food_potential_green_legend_key: "27.5 (优秀)"
- cm_location_food_potential_yellow_legend_key: "20 (商品)"
+ cm_location_food_potential_yellow_legend_key: "20 (良好)"
  cm_location_food_potential_orange_legend_key: "12.5 (尚可)"
  cm_location_food_potential_red_legend_key: "3.75 (低)"
  cm_location_food_potential_black_legend_key: "0 (无)"

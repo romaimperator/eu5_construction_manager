@@ -9,7 +9,7 @@
  GLORP_UI_RGO_ROI_TT_DESC: "Monate, die benötigt werden, um die Baukosten dieses Ausbaus wieder einzuspielen."
  GLORP_UI_RGO_ROI_TT_COST: "Expansionskosten"
  GLORP_UI_ROI_UNIT_MONTHS: "m"
- GLORP_UI_ROI_UNIT_YEARS: "j"
+ GLORP_UI_ROI_UNIT_YEARS: "J."
  GLORP_UI_B_ROI_TAX_MONTHS_VALUE: "[Divide_CFixedPoint(GetBuildOrExpandBuildingCost(BuildingType.Self, Location.Self), Building.GetIncomeToOwnerPerLevel)|0]$GLORP_UI_ROI_UNIT_MONTHS$ @efficiency!"
  GLORP_UI_B_ROI_TAX_YEARS_VALUE: "[Divide_CFixedPoint(Divide_CFixedPoint(GetBuildOrExpandBuildingCost(BuildingType.Self, Location.Self), Building.GetIncomeToOwnerPerLevel), '(CFixedPoint)12')|1]$GLORP_UI_ROI_UNIT_YEARS$ @efficiency!"
  GLORP_UI_B_ROI_PROFIT_MONTHS_VALUE: "[Divide_CFixedPoint(GetBuildOrExpandBuildingCost(BuildingType.Self, Location.Self), Building.GetProfitPerLevel)|0]$GLORP_UI_ROI_UNIT_MONTHS$ @efficiency!"

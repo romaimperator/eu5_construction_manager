@@ -32,7 +32,7 @@
   search_filter_cm_location_rgo_value_desc: "[rgo|e]의 기본 시장 가격이 지정된 범위 내에 있는 지역을 표시합니다."
   search_filter_cm_location_rgo_value_format: "$VAL|1$"
   search_filter_cm_province_location_count_name: "지역 수"
-  search_filter_cm_province_location_count_desc: "지정된 범위 내의 로케이션 수를 가진 프로빈스 표시"
+  search_filter_cm_province_location_count_desc: "지정된 범위 내의 지역 수를 가진 지방 표시"
   search_filter_cm_province_location_count_format: "$VAL|0$"
   search_filter_cm_location_attacker_penalty_name: "공격자 페널티"
   search_filter_cm_location_attacker_penalty_desc: "지형으로 인한 지정된 [combat|e] 공격자 페널티 범위 내의 지역 표시"

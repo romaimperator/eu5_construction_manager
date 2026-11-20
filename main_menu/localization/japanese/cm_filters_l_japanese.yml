@@ -32,7 +32,7 @@
   search_filter_cm_location_rgo_value_desc: "[rgo|e]の基本市場価格が指定された範囲内にある場所を表示します"
   search_filter_cm_location_rgo_value_format: "$VAL|1$"
   search_filter_cm_province_location_count_name: "立地数"
-  search_filter_cm_province_location_count_desc: "指定された範囲内のロケーション数を持つプロヴァンスを表示"
+  search_filter_cm_province_location_count_desc: "指定された範囲内のロケーション数を持つ州を表示"
   search_filter_cm_province_location_count_format: "$VAL|0$"
   search_filter_cm_location_attacker_penalty_name: "攻撃側のペナルティ"
   search_filter_cm_location_attacker_penalty_desc: "地形による攻撃側ペナルティが指定の[combat|e]の範囲内にあるロケーションを表示"

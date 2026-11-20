@@ -97,7 +97,7 @@ LANGUAGE_DISPLAY_NAMES = {
 HASHES_PATH = os.path.join(SCRIPT_DIR, "dependencies", ".translate_hashes.json")
 HASH_FILE_VERSION = 1
 
-KEY_VALUE_RE = re.compile(r'^(\s*)([^:#]+):\s*"(.*)"(.*)$')
+KEY_VALUE_RE = re.compile(r'^(\s*)([^:#]+):\d*\s*"(.*)"(.*)$')  # \d* allows a version number, as in KEY:0 "..."
 HEADER_RE = re.compile(r'^\s*l_[^:]+:\s*$')
 LOCK_RE = re.compile(r'#\s*LOCK\b')
 XML_PLACEHOLDER_TAG = "locvar"
