@@ -3,16 +3,19 @@ source_language = "english" # Options: english, french, german, spanish, polish,
 translate_workshop_by_default = true # Auto-translate workshop title/description into other languages. You can also use -wp/--workshop-pages instead.
 translate_change_notes_by_default = false # Should running translate.py translate change notes? You can also use -cn/--change-notes instead.
 translate_submods_by_default = false # Should running translate.py include all submods from submods/? You can also use -s/--submods instead.
-localization_translator = "gemini-3-flash" # Options: deepl, gemini-3-flash
+#localization_translator = "gemini-3-flash" # Options: deepl, gemini-3-flash, ollama (a local model; see ollama_model)
+localization_translator = "ollama" # Options: deepl, gemini-3-flash, ollama (a local model; see ollama_model)
 workshop_title_translator = "gemini-3-flash" # Options: deepl, gemini-3-flash - highly recommended at least for title. But I would also recommend just using Gemini-3-Pro using the website (api has no free requests)
 workshop_description_translator = "gemini-3-flash" # Options: deepl, gemini-3-flash - better, but only 20 free requests per day (Each run takes 10 requests per description, and 10 per title)
 gemini_request_interval = 13 # Minimum seconds between Gemini API requests, to stay under the per-minute limit. The Gemini 3 Flash free tier allows 5 requests per minute (12s apart). 0 disables spacing.
+ollama_model = "gemma4:31b" # Model for localization_translator = "ollama". Download it first with: ollama pull <model>. TranslateGemma models get their own fixed prompt; any other model gets gemini_localization_system_prompt and gemini_additional_context.
+ollama_host = "http://localhost:11434" # Address of the Ollama server (the Ollama app's default)
 
-# Prompts for use with Gemini-3-Flash #
+# Prompts for use with Gemini-3-Flash (the localization prompt and additional context also apply to Ollama models other than TranslateGemma) #
 gemini_localization_system_prompt = "You are a professional localization translator. The user's message is one value from a Europa Universalis localization file, sent without its key. Translate it into {target_language}. Preserve any bracketed tokens, variables, and EU5 markup exactly. Do not add commentary; output only the translated value as a single line of plain text, never localization keys, language headers, or file structure."
 gemini_description_system_prompt = "You are a professional Steam mod page translator. Translate the user's Europa Unversalis mod description into {target_language}. Preserve all BBCode tags, list markers, URLs, and bracketed tokens exactly. Do not add commentary; output only the translated text."
 gemini_title_system_prompt = "You are a professional Steam mod title translator. Translate the user's Europa Unversalis mod title into {target_language}. Do not add commentary; output only the translated title for use on the Steam Workshop mod page."
-gemini_additional_context = "This the Constuction Manager mod, that allows auto-expanding building, RGO's (Resource Gathering Operations), food, and more." # Optional: additional context appended to all Gemini translation prompts (localization, title, and description). e.g. "This mod is set in the fantasy world of X and uses terms like Y to mean Z"
+gemini_additional_context = "This is the Construction Manager mod for Europa Universalis V, which auto-expands buildings, RGOs (Resource Gathering Operations, a location's raw-material production), food, and more. Use Europa Universalis V's own terms: a level is a building or RGO level, a good is a trade good sold in a market, control is a location's control percentage, a grant gives a city urban rights, and the ROI limit is measured in years to recoup the build cost." # Optional: additional context appended to all Gemini translation prompts (localization, title, and description). e.g. "This mod is set in the fantasy world of X and uses terms like Y to mean Z"
 
 ### Uploading ####
 workshop_upload_item_id = 3736668860 # Replace with your mod's Workshop item ID (0 creates a new item)

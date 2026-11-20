@@ -49,7 +49,7 @@ CHANGE_NOTES_VERSION_RE = re.compile(r"^#\s*(v(.+?)(:\s*|\s*))$")
 
 ALLOWED_WORKSHOP_DESCRIPTION_TRANSLATORS = {"deepl", "gemini-3-flash"}
 ALLOWED_WORKSHOP_TITLE_TRANSLATORS = {"deepl", "gemini-3-flash"}
-ALLOWED_LOCALIZATION_TRANSLATORS = {"deepl", "gemini-3-flash"}
+ALLOWED_LOCALIZATION_TRANSLATORS = {"deepl", "gemini-3-flash", "ollama"}
 
 LANGUAGE_CONFIG = {
 	"english": {"deepl": "EN", "loc_id": "l_english"},
@@ -103,9 +103,36 @@ LOCK_RE = re.compile(r'#\s*LOCK\b')
 XML_PLACEHOLDER_TAG = "locvar"
 DEEPL_SPLIT_SENTENCES_LOCALIZATION = deepl.api_data.SplitSentences.OFF
 
-GEMINI_LOC_MAX_ATTEMPTS = 3
-GEMINI_LOC_LENGTH_FLOOR = 80
-GEMINI_LOC_LENGTH_RATIO = 8
+LLM_LOC_MAX_ATTEMPTS = 3
+LLM_LOC_LENGTH_FLOOR = 80
+LLM_LOC_LENGTH_RATIO = 8
+
+# The first request also loads the model into memory, which can take minutes for a large model.
+OLLAMA_REQUEST_TIMEOUT = 600
+OLLAMA_RETRY_TEMPERATURE = 0.7
+
+# TranslateGemma's prompt and language codes, from https://ollama.com/library/translategemma.
+TRANSLATEGEMMA_PROMPT = (
+	"You are a professional {source_lang} ({source_code}) to {target_lang} ({target_code}) translator. "
+	"Your goal is to accurately convey the meaning and nuances of the original {source_lang} text while "
+	"adhering to {target_lang} grammar, vocabulary, and cultural sensitivities.\n"
+	"Produce only the {target_lang} translation, without any additional explanations or commentary. "
+	"Please translate the following {source_lang} text into {target_lang}:\n\n\n"
+	"{text}"
+)
+TRANSLATEGEMMA_LANGUAGE_CODES = {
+	"english": "en",
+	"polish": "pl",
+	"russian": "ru",
+	"simp_chinese": "zh-Hans",
+	"spanish": "es",
+	"turkish": "tr",
+	"braz_por": "pt-BR",
+	"french": "fr",
+	"german": "de",
+	"japanese": "ja",
+	"korean": "ko"
+}
 LEAKED_LOC_HEADER_RE = re.compile(r'(?:^|\\n)\s*l_[a-z_]+:')
 LEAKED_LOC_KEY_RE = re.compile(r'(?:^|\\n)\s*[A-Za-z0-9_.\-]+:\d+\s*"')
 BARE_QUOTE_RE = re.compile(r'(?<!\\)"')
@@ -128,7 +155,7 @@ def _parse_positive_int(value, label):
 
 def load_config(config_path):
 	"""Load config.toml and validate required keys and values."""
-	invalid = (None,) * 14
+	invalid = (None,) * 16
 
 	if not os.path.exists(config_path):
 		print(f"Error: Config file not found: {config_path}")
@@ -255,6 +282,16 @@ def load_config(config_path):
 		print("Error: gemini_request_interval must be a number of seconds, 0 or greater.")
 		return invalid
 
+	ollama_host = data.get("ollama_host", "http://localhost:11434")
+	if not isinstance(ollama_host, str) or not ollama_host.strip():
+		print('Error: ollama_host must be a non-empty string, e.g. "http://localhost:11434".')
+		return invalid
+
+	ollama_model = data.get("ollama_model", "translategemma:27b")
+	if not isinstance(ollama_model, str) or not ollama_model.strip():
+		print('Error: ollama_model must be a non-empty string, e.g. "translategemma:27b".')
+		return invalid
+
 	# Defer validation — only required when workshop pages are actually translated.
 	workshop_item_id = None
 	raw_item_id = data.get("workshop_upload_item_id")
@@ -275,7 +312,9 @@ def load_config(config_path):
 		gemini_additional_context,
 		workshop_item_id,
 		workshop_name,
-		float(gemini_request_interval)
+		float(gemini_request_interval),
+		ollama_host.strip(),
+		ollama_model.strip()
 	)
 
 def parse_args():
@@ -707,9 +746,9 @@ def parse_source_entries(lines):
 
 	return entries
 
-def find_gemini_localization_defect(translated_text, masked_text, placeholders):
+def find_llm_localization_defect(translated_text, masked_text, placeholders):
 	"""
-	Returns why a Gemini response is unusable as a localization value, or None if it is usable.
+	Returns why a language model's response is unusable as a localization value, or None if it is usable.
 	"""
 	if LEAKED_LOC_HEADER_RE.search(translated_text):
 		return "contains a localization language header"
@@ -717,9 +756,11 @@ def find_gemini_localization_defect(translated_text, masked_text, placeholders):
 		return "contains localization key lines"
 	if "```" in translated_text:
 		return "contains a markdown code fence"
+	if "�" in translated_text:
+		return "contains a broken character (U+FFFD)"
 	if r"\n" in translated_text and r"\n" not in placeholders:
 		return "adds line breaks the source does not have"
-	length_cap = max(GEMINI_LOC_LENGTH_FLOOR, GEMINI_LOC_LENGTH_RATIO * len(masked_text))
+	length_cap = max(LLM_LOC_LENGTH_FLOOR, LLM_LOC_LENGTH_RATIO * len(masked_text))
 	if len(translated_text) > length_cap:
 		return f"is {len(translated_text)} characters for a {len(masked_text)} character source"
 	return None
@@ -742,31 +783,92 @@ def translate_localization_value_gemini(
 		]
 	}
 
-	translated_text = None
-	defect = None
-	for attempt in range(1, GEMINI_LOC_MAX_ATTEMPTS + 1):
+	def generate(attempt):
 		response = _gemini_generate_content(payload)
 		if response is None:
 			return None
-
-		translated_text = _gemini_extract_text(response)
-		if translated_text is None:
+		text = _gemini_extract_text(response)
+		if text is None:
 			print("  [Error] Gemini API returned no text.")
+		return text
+
+	return translate_localization_value_llm("Gemini", generate, masked_text, placeholders, key, target_folder_name)
+
+def translate_localization_value_ollama(
+	masked_text,
+	placeholders,
+	target_language,
+	key,
+	target_folder_name,
+	system_prompt,
+	additional_context=""
+):
+	"""Translate a single localization value using a local Ollama model."""
+	model = _ollama_settings["model"]
+	if is_translategemma_model(model):
+		# TranslateGemma is trained on one fixed user prompt and takes no system prompt.
+		source_folder_name = _ollama_settings["source_language"]
+		prompt = TRANSLATEGEMMA_PROMPT.format(
+			source_lang=LANGUAGE_DISPLAY_NAMES[source_folder_name],
+			source_code=TRANSLATEGEMMA_LANGUAGE_CODES[source_folder_name],
+			target_lang=target_language,
+			target_code=TRANSLATEGEMMA_LANGUAGE_CODES[target_folder_name],
+			text=masked_text
+		)
+		messages = [{"role": "user", "content": prompt}]
+	else:
+		messages = [
+			{"role": "system", "content": _build_gemini_system_prompt(system_prompt, target_language, additional_context)},
+			{"role": "user", "content": masked_text}
+		]
+	payload = {"model": model, "messages": messages, "stream": False}
+	if _ollama_settings["think"] is not None:
+		payload["think"] = _ollama_settings["think"]
+
+	def generate(attempt):
+		# Greedy decoding first; a retry samples so it doesn't repeat the rejected answer.
+		payload["options"] = {"temperature": 0 if attempt == 1 else OLLAMA_RETRY_TEMPERATURE}
+		response = _ollama_post("/api/chat", payload)
+		if response is None:
+			return None
+		text = (response.get("message") or {}).get("content")
+		if not text:
+			print("  [Error] Ollama returned no text.")
+			return None
+		return text
+
+	return translate_localization_value_llm("Ollama", generate, masked_text, placeholders, key, target_folder_name)
+
+def translate_localization_value_llm(provider, generate, masked_text, placeholders, key, target_folder_name):
+	"""
+	Check a language model's translation of one localization value and restore its placeholders.
+	generate(attempt) returns the model's text, or None when the request failed.
+	An answer that drops placeholders is retried too; if every attempt drops some, the one missing the fewest is kept.
+	"""
+	best = None
+	for attempt in range(1, LLM_LOC_MAX_ATTEMPTS + 1):
+		translated_text = generate(attempt)
+		if translated_text is None:
 			return None
 
 		translated_text = normalize_localization_linebreaks(translated_text.strip())
-		defect = find_gemini_localization_defect(translated_text, masked_text, placeholders)
+		defect = find_llm_localization_defect(translated_text, masked_text, placeholders)
 		if defect is None:
-			break
+			missing = missing_placeholder_indices(translated_text, placeholders)
+			if best is None or len(missing) < len(best[1]):
+				best = (translated_text, missing)
+			if not missing:
+				break
+			defect = f"missing tags {[placeholders[i] for i in missing]}"
 		print(
-			f"  [WARNING] {target_folder_name} rejected Gemini output for '{key}' "
-			f"on attempt {attempt}/{GEMINI_LOC_MAX_ATTEMPTS}: {defect}."
+			f"  [WARNING] {target_folder_name} rejected {provider} output for '{key}' "
+			f"on attempt {attempt}/{LLM_LOC_MAX_ATTEMPTS}: {defect}."
 		)
 
-	if defect is not None:
+	if best is None:
 		return None
 
-	missing = missing_placeholder_indices(translated_text, placeholders)
+	translated_text, missing = best
 	if missing:
 		missing_tags = [placeholders[i] for i in missing]
 		print(f"  [WARNING] {target_folder_name} issue in '{key}': Missing tags: {missing_tags}")
@@ -774,6 +876,12 @@ def translate_localization_value_gemini(
 
 	translated_text = unmask_text_var(translated_text, placeholders)
 	return cleanup_text(translated_text)
+
+# localization_translator values that translate each value with a language model.
+LLM_LOCALIZATION_TRANSLATORS = {
+	"gemini-3-flash": translate_localization_value_gemini,
+	"ollama": translate_localization_value_ollama
+}
 
 def translate_value(
 	translator,
@@ -799,9 +907,9 @@ def translate_value(
 	if should_auto_skip(masked_text):
 		return original_value
 
-	if localization_translator == "gemini-3-flash":
+	if localization_translator in LLM_LOCALIZATION_TRANSLATORS:
 		target_language = LANGUAGE_DISPLAY_NAMES.get(target_folder_name, target_folder_name)
-		translated_text = translate_localization_value_gemini(
+		translated_text = LLM_LOCALIZATION_TRANSLATORS[localization_translator](
 			masked_text,
 			placeholders,
 			target_language,
@@ -811,7 +919,7 @@ def translate_value(
 			gemini_additional_context
 		)
 		if translated_text is None:
-			print(f"  [Error] Failed to translate line: {key} (no usable Gemini translation)")
+			print(f"  [Error] Failed to translate line: {key} (no usable {localization_translator} translation)")
 			if failed_keys is not None:
 				failed_keys.add(key)
 			return original_value
@@ -1116,7 +1224,7 @@ def process_file(
 				done_keys,
 				new_lines
 			)
-		except (GeminiQuotaExhausted, KeyboardInterrupt):
+		except (TranslationStopped, KeyboardInterrupt):
 			# Keep the keys translated so far; the next run adds the missing ones.
 			if new_lines:
 				with open(target_filepath, 'w', encoding='utf-8-sig', newline='\n') as f:
@@ -1170,7 +1278,7 @@ def process_file(
 			failed_keys,
 			done_keys
 		) or file_changed
-	except (GeminiQuotaExhausted, KeyboardInterrupt):
+	except (TranslationStopped, KeyboardInterrupt):
 		# update_target_lines edits target_lines in place, so it holds every key translated so far.
 		if file_changed or target_lines != lines_before_update:
 			with open(target_filepath, 'w', encoding='utf-8-sig', newline='\n') as f:
@@ -1427,8 +1535,14 @@ def _build_gemini_system_prompt(template, target_language, additional_context=""
 		prompt += "\n\nAdditional context: " + additional_context
 	return prompt
 
-class GeminiQuotaExhausted(Exception):
+class TranslationStopped(Exception):
+	"""The translator can't serve any more requests this run; work finished so far is saved before stopping."""
+
+class GeminiQuotaExhausted(TranslationStopped):
 	"""Gemini reported a used-up daily quota; every later request this run would fail too."""
+
+class OllamaUnavailable(TranslationStopped):
+	"""The Ollama server can't be reached or doesn't have the configured model."""
 
 # Spacing between Gemini requests; the interval is set from config.toml in main().
 _gemini_pacing = {"interval": 0.0, "last_request": None, "announced": False}
@@ -1548,6 +1662,57 @@ def _gemini_extract_text(response):
 		if text:
 			text_chunks.append(text)
 	return "".join(text_chunks) if text_chunks else None
+
+# Ollama server and model; set from config.toml in main(). think stays None for models that can't think.
+_ollama_settings = {"host": "", "model": "", "source_language": "", "think": None}
+
+def is_translategemma_model(model):
+	"""True for Google's TranslateGemma models, which need their own prompt format."""
+	return model.rsplit("/", 1)[-1].startswith("translategemma")
+
+def _ollama_post(path, payload):
+	"""
+	POST a JSON request to the Ollama server and return the decoded response, or None if the request failed.
+	Raises OllamaUnavailable when the server is down or the model isn't pulled, since every later request would fail too.
+	"""
+	request = urllib.request.Request(
+		f"{_ollama_settings['host']}{path}",
+		data=json.dumps(payload).encode("utf-8"),
+		headers={"Content-Type": "application/json"},
+		method="POST"
+	)
+	try:
+		with urllib.request.urlopen(request, timeout=OLLAMA_REQUEST_TIMEOUT) as response:
+			return json.loads(response.read().decode("utf-8"))
+	except urllib.error.HTTPError as e:
+		body = e.read().decode("utf-8", errors="ignore")
+		if e.code == 404:
+			model = _ollama_settings["model"]
+			raise OllamaUnavailable(f"Ollama doesn't have the model '{model}' ({body.strip()}). Download it with: ollama pull {model}") from None
+		print(f"  [Error] Ollama request failed ({e.code}): {body}")
+		return None
+	except urllib.error.URLError as e:
+		raise OllamaUnavailable(
+			f"Could not reach Ollama at {_ollama_settings['host']} ({e.reason}). "
+			"Start the Ollama app or run: ollama serve"
+		) from None
+	except TimeoutError:
+		print(f"  [Error] Ollama didn't answer within {OLLAMA_REQUEST_TIMEOUT}s.")
+		return None
+
+def prepare_ollama(host, model, source_language):
+	"""Check that Ollama is running and has the model, and turn off thinking for models that support it."""
+	_ollama_settings.update({"host": host.rstrip("/"), "model": model, "source_language": source_language, "think": None})
+	if is_translategemma_model(model) and source_language not in TRANSLATEGEMMA_LANGUAGE_CODES:
+		raise OllamaUnavailable(f"TranslateGemma has no language code for source_language '{source_language}'.")
+
+	info = _ollama_post("/api/show", {"model": model})
+	if info is None:
+		raise OllamaUnavailable(f"Could not read the details of the Ollama model '{model}'.")
+	# Thinking makes each value far slower and sometimes leaves the answer empty.
+	if "thinking" in (info.get("capabilities") or []):
+		_ollama_settings["think"] = False
+	print(f"Translating localization with Ollama model '{model}' at {_ollama_settings['host']}.")
 
 def translate_workshop_description_gemini(text, target_language, system_prompt, additional_context=""):
 	"""Translate the full workshop description using Gemini."""
@@ -1845,7 +2010,9 @@ def main():
 		gemini_additional_context,
 		workshop_item_id,
 		workshop_name,
-		gemini_request_interval
+		gemini_request_interval,
+		ollama_host,
+		ollama_model
 	) = load_config(CONFIG_PATH)
 	if not source_language:
 		return
@@ -1872,6 +2039,9 @@ def main():
 	if translate_wp and (workshop_item_id is None or workshop_item_id <= 0):
 		print("Error: workshop_upload_item_id must be a positive integer in config.toml for workshop page translation.")
 		return
+
+	if translate_mod and localization_translator == "ollama":
+		prepare_ollama(ollama_host, ollama_model, source_language)
 
 	targets = build_translation_targets(include_submods, workshop_name)
 	if include_submods:
@@ -1960,7 +2130,7 @@ def main():
 									language_failed_keys,
 									language_done_keys
 								)
-							except (GeminiQuotaExhausted, KeyboardInterrupt):
+							except (TranslationStopped, KeyboardInterrupt):
 								record_language_keys(language_keys, folder_name, resumed_keys | language_done_keys, source_hashes)
 								save_hashes(HASHES_PATH, hash_data)
 								raise
@@ -2062,6 +2232,10 @@ if __name__ == "__main__":
 	except GeminiQuotaExhausted as e:
 		print(f"  [Error] Gemini daily quota used up: {e}")
 		print("Stopping. Everything translated so far is saved; run translate.py again after the quota resets to continue where it stopped.")
+		sys.exit(1)
+	except OllamaUnavailable as e:
+		print(f"  [Error] {e}")
+		print("Stopping. Everything translated so far is saved; run translate.py again once Ollama is ready to continue where it stopped.")
 		sys.exit(1)
 	except KeyboardInterrupt:
 		print("\nInterrupted. Everything translated so far is saved; run translate.py again to continue where it stopped.")
