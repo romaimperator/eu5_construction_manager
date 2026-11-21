@@ -292,6 +292,7 @@
  cm__expand_projected_profit_desc: "开启后，“自动扩建建筑”会将自动扩建指标应用于游戏预测的再增加一级后 6 个月时的每级税收或利润，而非当前数值。这与建造界面中扩建风险标记所依据的估算相同。新等级会抬高其投入品价格并压低其产出品价格，因此此选项会跳过只在建成前才达到您阈值的等级。不适用于 RGO 或不受该指标约束的建筑。"
  cm__expand_max_new_supply_name: "每种商品的最大在建新增供给"
  cm__expand_max_new_supply_desc: "当您在某市场中正在建造或排队的该商品等级所新增的供给达到该市场当前供给的此百分比时，自动扩建将停止在该市场增加生产该商品的建筑和RGO等级。没有任何等级在建时，始终允许建造一级，因此市场中的新商品仍可起步。每个建筑等级按其基础产出计算，每个RGO等级按其当前产出计算。扩建风险评级和预计利润都不考虑已在进行的建造，因此此选项可限制在价格作出反应前新增供给的堆积量。设为 0 表示无限制。"
+ cm__expand_max_new_supply_format: "[CMMV('cm__expand_max_new_supply')|0]%"
  cm__priority_list__min_control: "cm__priority_list__min_control"
  cm__expand_max_risk: "cm__expand_max_risk"
  cm__expand_projected_profit: "cm__expand_projected_profit"

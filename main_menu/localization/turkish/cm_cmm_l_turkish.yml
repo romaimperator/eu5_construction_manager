@@ -292,6 +292,7 @@
  cm__expand_projected_profit_desc: "Açık olduğunda Binaları Otomatik Genişlet, Otomatik Genişletme Ölçütü'nü bugünkü değer yerine, oyunun bir seviye daha eklendikten 6 ay sonrası için tahmin ettiği seviye başına vergi gelirine veya kâra uygular. Bu, inşa görünümündeki genişletme riski rozetinin dayandığı tahminin aynısıdır. Yeni bir seviye girdilerinin fiyatını yükseltir ve çıktılarının fiyatını düşürür; bu nedenle bu ayar, eşiğinizi yalnızca inşa edilmeden önce karşılayan seviyeleri atlar. RGO'lara veya ölçütten muaf binalara uygulanmaz."
  cm__expand_max_new_supply_name: "Mal Başına Maks. Süren Yeni Arz"
  cm__expand_max_new_supply_desc: "Bir pazarda bir malın inşa edilen veya sırada bekleyen seviyeleriniz, pazarın mevcut arzının bu yüzdesini eklediğinde, otomatik genişletme o pazarda o malı üreten bina ve RGO seviyeleri eklemeyi durdurur. Süren seviye yokken her zaman bir seviyeye izin verilir, böylece pazara yeni giren bir mal yine de başlayabilir. Her bina seviyesi temel üretimiyle, her RGO seviyesi mevcut üretimiyle sayılır. Genişletme risk derecesi ve tahmini kâr, halihazırda süren inşaatları dikkate almaz; bu ayar, fiyatlar tepki vermeden önce ne kadar yeni arzın birikebileceğini sınırlar. Sınır olmaması için 0 yapın."
+ cm__expand_max_new_supply_format: "[CMMV('cm__expand_max_new_supply')|0]%"
  cm__priority_list__min_control: "cm__priority_list__min_control"
  cm__expand_max_risk: "cm__expand_max_risk"
  cm__expand_projected_profit: "cm__expand_projected_profit"

@@ -292,6 +292,7 @@
  cm__expand_projected_profit_desc: "Gdy włączone, Automatyczna rozbudowa budynków stosuje Miernik automatycznej rozbudowy do przychodu z podatków lub zysku na poziom, jaki gra prognozuje 6 miesięcy po dodaniu kolejnego poziomu, zamiast do obecnej wartości. To ta sama prognoza, na której opiera się ocena ryzyka rozbudowy w widoku budowy. Nowy poziom podnosi ceny surowców budynku i obniża ceny jego produktów, więc to ustawienie pomija poziomy, które spełniają twój próg tylko przed ich zbudowaniem. Nie dotyczy RGO ani budynków zwolnionych z miernika."
  cm__expand_max_new_supply_name: "Maks. nowa podaż w budowie na towar"
  cm__expand_max_new_supply_desc: "Automatyczna rozbudowa przestaje dodawać poziomy budynków i RGO wytwarzające dany towar na rynku, gdy twoje poziomy tego towaru w budowie lub w kolejce na tym rynku dodają taki procent jego obecnej podaży. Jeden poziom jest zawsze dozwolony, gdy żaden nie jest w toku, więc towar nowy na rynku nadal może ruszyć. Każdy poziom budynku liczy się według jego bazowej produkcji, a każdy poziom RGO według jego obecnej produkcji. Ocena ryzyka rozbudowy i prognozowany zysk pomijają budowy już w toku, więc to ustawienie ogranicza, ile nowej podaży może się nagromadzić, zanim ceny zareagują. Ustaw 0, aby nie stosować limitu."
+ cm__expand_max_new_supply_format: "[CMMV('cm__expand_max_new_supply')|0]%"
  cm__priority_list__min_control: "cm__priority_list__min_control"
  cm__expand_max_risk: "cm__expand_max_risk"
  cm__expand_projected_profit: "cm__expand_projected_profit"

@@ -292,6 +292,7 @@
  cm__expand_projected_profit_desc: "有効にすると、「建物の自動拡張」は現在の値ではなく、レベルをもう1つ追加してから6か月後にゲームが予測するレベルあたりの税収または利益に「自動拡張指標」を適用します。これは建設画面の拡張リスク表示と同じ推計です。新しいレベルは投入物の価格を上げ、産出物の価格を下げるため、建設前にしか基準を満たさないレベルをスキップします。RGOや指標の対象外の建物には適用されません。"
  cm__expand_max_new_supply_name: "交易品ごとの建設中の最大新規供給"
  cm__expand_max_new_supply_desc: "ある市場でその交易品を生産するあなたの建設中または順番待ちのレベルによる新規供給が、その市場の現在の供給のこの割合に達すると、自動拡張はその市場でその交易品を生産する建物とRGOのレベル追加を停止します。建設中のレベルがない場合は常に1レベルが許可されるため、市場にとって新しい交易品でも生産を始められます。建物の各レベルは基本産出量で、RGOの各レベルは現在の産出量で計算されます。拡張リスクの評価と予測利益はどちらも進行中の建設を考慮しないため、価格が反応する前に新たな供給が積み上がりすぎるのを防ぎます。0にすると上限なしになります。"
+ cm__expand_max_new_supply_format: "[CMMV('cm__expand_max_new_supply')|0]%"
  cm__priority_list__min_control: "cm__priority_list__min_control"
  cm__expand_max_risk: "cm__expand_max_risk"
  cm__expand_projected_profit: "cm__expand_projected_profit"

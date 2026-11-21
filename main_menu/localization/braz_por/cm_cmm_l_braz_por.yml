@@ -292,6 +292,7 @@
  cm__expand_projected_profit_desc: "Quando ativado, Auto-expandir Edifícios aplica a Métrica de Expansão Automática à renda de impostos ou ao lucro por nível que o jogo projeta para 6 meses após mais um nível, em vez do valor atual. É a mesma estimativa por trás do selo de risco de expansão na tela de construção. Um novo nível aumenta o preço dos seus insumos e reduz o preço dos seus produtos, então isto ignora níveis que só atingem o seu limite antes de serem construídos. Não se aplica a RGOs nem a edifícios isentos da métrica."
  cm__expand_max_new_supply_name: "Máx. de Nova Oferta em Andamento por Mercadoria"
  cm__expand_max_new_supply_desc: "A autoexpansão para de adicionar níveis de edifício e de RGO que produzem uma mercadoria em um mercado quando os seus níveis dessa mercadoria em construção ou na fila ali adicionam essa porcentagem da oferta atual do mercado. Um nível é sempre permitido quando nenhum está em andamento, então uma mercadoria nova no mercado ainda pode começar. Cada nível de edifício conta pela sua produção base e cada nível de RGO pela sua produção atual. A classificação de risco de expansão e o lucro projetado ignoram construções já em andamento, então isto limita quanta oferta nova pode se acumular antes que os preços reajam. Defina como 0 para não ter limite."
+ cm__expand_max_new_supply_format: "[CMMV('cm__expand_max_new_supply')|0]%"
  cm__priority_list__min_control: "cm__priority_list__min_control"
  cm__expand_max_risk: "cm__expand_max_risk"
  cm__expand_projected_profit: "cm__expand_projected_profit"
