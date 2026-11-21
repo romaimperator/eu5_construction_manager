@@ -42,6 +42,7 @@ _cm_suppress_warnings = {
 		cmf_suppress = { v = cm_can_upgrade }
 		cmf_suppress = { v = cm_set_off }
 		cmf_suppress = { v = cm_produced_good }
+		cmf_suppress = { v = cm_output_per_level }
 		cmf_suppress = { v = cm_pop_type }
 		cmf_suppress = { v = cm_is_fort }
 		cmf_suppress = { v = cm_is_multiple_levels }

@@ -398,7 +398,7 @@ template cm_RGO_Autoexpand_Tooltip {
 						}
 					}
 					cm_tooltip_row = {
-						visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.GetVariable('cm_expand_max_per_good').GetValue, '(CFixedPoint)0')]"
+						visible = "[GreaterThan_CFixedPoint(GetPlayer.MakeScope.GetVariable('cm_expand_max_new_supply').GetValue, '(CFixedPoint)0')]"
 						blockoverride "yes_visible" {
 							visible = "[GetScriptedGui('cm_rgo_output_cap_shown').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('cm_country', GetPlayer.MakeScope).End)]"
 						}

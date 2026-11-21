@@ -27,12 +27,13 @@ cm_is_able_to_auto_expand_rgo = {
 	}
 }
 
-# Root is the location. Expects scope:cm_country. Same-good cap for RGO expansion, counting
-# the location's raw material like cm_gui_output_cap_passes counts a building's output good.
+# Root is the location. Expects scope:cm_country. Same-good cap for RGO expansion, judging
+# the location's raw material like cm_gui_output_cap_passes judges a building's output good.
 cm_rgo_output_cap_passes = {
 	OR = {
 		cm_market_output_cap_active = no
-		cm_get_market_rgo_output_count < scope:cm_country.var:cm_expand_max_per_good
+		cm_get_market_rgo_new_supply <= 0
+		cm_get_market_rgo_new_supply < cm_get_market_rgo_new_supply_limit
 	}
 }
 

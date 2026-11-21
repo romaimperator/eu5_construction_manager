@@ -75,35 +75,36 @@ cm_reset_market_committed_demand = {
 	clear_global_variable_map = cm_q_market_committed_paper
 }
 
-# Per-cycle output counts for Max Levels in Progress per Good. The engine's expansion risk and
+# Per-cycle new supply for Max New Supply in Progress per Good. The engine's expansion risk and
 # projected profit ignore constructions already underway, so each market center location holds
-# a map of output good to this country's levels under construction when the cycle started plus
-# the auto-expand levels approved since. Holders are listed globally so the next cycle clears them.
+# a map of output good to the output this country's levels of it will add: levels under
+# construction when the cycle started plus the auto-expand levels approved since. Holders are
+# listed globally so the next cycle clears them.
 
-# Root is a location. Adds scope:cm_output_levels levels of scope:cm_output_good to the count
-# for the location's market. add_to_variable_map overwrites, so this is a read-modify-write.
-cm_add_market_output_count = {
+# Root is a location. Adds scope:cm_new_supply of scope:cm_output_good to the new supply in
+# progress for the location's market. add_to_variable_map overwrites, so this is a read-modify-write.
+cm_add_market_new_supply = {
 	market = {
 		location = {
-			set_local_variable = { name = cm_output_new value = scope:cm_output_levels }
+			set_local_variable = { name = cm_new_supply_total value = scope:cm_new_supply }
 			if = {
 				limit = {
-					has_variable_map = cm_q_output_count
-					is_key_in_variable_map = { name = cm_q_output_count target = scope:cm_output_good }
+					has_variable_map = cm_q_new_supply
+					is_key_in_variable_map = { name = cm_q_new_supply target = scope:cm_output_good }
 				}
-				change_local_variable = { name = cm_output_new add = "variable_map(cm_q_output_count|scope:cm_output_good)" }
-				remove_from_variable_map = { name = cm_q_output_count key = scope:cm_output_good }
+				change_local_variable = { name = cm_new_supply_total add = "variable_map(cm_q_new_supply|scope:cm_output_good)" }
+				remove_from_variable_map = { name = cm_q_new_supply key = scope:cm_output_good }
 			}
-			add_to_variable_map = { name = cm_q_output_count key = scope:cm_output_good value = local_var:cm_output_new }
+			add_to_variable_map = { name = cm_q_new_supply key = scope:cm_output_good value = local_var:cm_new_supply_total }
 			if = {
-				limit = { NOT = { is_target_in_global_variable_list = { name = cm_q_output_count_holders target = this } } }
-				add_to_global_variable_list = { name = cm_q_output_count_holders target = this }
+				limit = { NOT = { is_target_in_global_variable_list = { name = cm_q_new_supply_holders target = this } } }
+				add_to_global_variable_list = { name = cm_q_new_supply_holders target = this }
 			}
 		}
 	}
 }
 
-# Root is the location. Expects scope:cm_country and scope:cm_building_type. Counts one approved
+# Root is the location. Expects scope:cm_country and scope:cm_building_type. Adds one approved
 # level of the type's output good while the cap is on.
 cm_commit_market_output = {
 	if = {
@@ -113,12 +114,13 @@ cm_commit_market_output = {
 			is_key_in_global_variable_map = { name = cm_building_type_to_produced_good target = scope:cm_building_type }
 		}
 		"global_variable_map(cm_building_type_to_produced_good|scope:cm_building_type)" = { save_temporary_scope_as = cm_output_good }
-		save_scope_value_as = { name = cm_output_levels value = 1 }
-		cm_add_market_output_count = yes
+		scope:cm_building_type = { save_temporary_scope_as = cm_output_building_type }
+		save_scope_value_as = { name = cm_new_supply value = cm_get_building_type_output_per_level }
+		cm_add_market_new_supply = yes
 	}
 }
 
-# Root is the location. Expects scope:cm_country. Counts one approved RGO level of the
+# Root is the location. Expects scope:cm_country. Adds one approved RGO level of the
 # location's raw material while the cap is on.
 cm_commit_market_rgo_output = {
 	if = {
@@ -127,12 +129,12 @@ cm_commit_market_rgo_output = {
 			exists = raw_material
 		}
 		raw_material = { save_temporary_scope_as = cm_output_good }
-		save_scope_value_as = { name = cm_output_levels value = 1 }
-		cm_add_market_output_count = yes
+		save_scope_value_as = { name = cm_new_supply value = cm_get_rgo_output_per_level }
+		cm_add_market_new_supply = yes
 	}
 }
 
-# Root is the country. Seeds this cycle's output counts from the country's constructions:
+# Root is the country. Seeds this cycle's new supply from the country's constructions:
 # building levels by their type's output good, RGO levels by the location's raw material.
 cm_count_market_output_under_construction = {
 	every_owned_location = {
@@ -146,8 +148,8 @@ cm_count_market_output_under_construction = {
 					is_key_in_global_variable_map = { name = cm_building_type_to_produced_good target = scope:cm_output_building_type }
 				}
 				"global_variable_map(cm_building_type_to_produced_good|scope:cm_output_building_type)" = { save_temporary_scope_as = cm_output_good }
-				save_scope_value_as = { name = cm_output_levels value = building_levels_under_construction }
-				location = { cm_add_market_output_count = yes }
+				save_scope_value_as = { name = cm_new_supply value = cm_get_building_new_supply_under_construction }
+				location = { cm_add_market_new_supply = yes }
 			}
 		}
 		if = {
@@ -156,17 +158,17 @@ cm_count_market_output_under_construction = {
 				exists = raw_material
 			}
 			raw_material = { save_temporary_scope_as = cm_output_good }
-			save_scope_value_as = { name = cm_output_levels value = cm_get_rgos_under_construction }
-			cm_add_market_output_count = yes
+			save_scope_value_as = { name = cm_new_supply value = cm_get_rgo_new_supply_under_construction }
+			cm_add_market_new_supply = yes
 		}
 	}
 }
 
-# Clears every market center's output counts at the top of each construct cycle.
-cm_reset_market_output_counts = {
+# Clears every market center's new supply at the top of each construct cycle.
+cm_reset_market_new_supply = {
 	every_in_global_list = {
-		variable = cm_q_output_count_holders
-		clear_variable_map = cm_q_output_count
+		variable = cm_q_new_supply_holders
+		clear_variable_map = cm_q_new_supply
 	}
-	clear_global_variable_list = cm_q_output_count_holders
+	clear_global_variable_list = cm_q_new_supply_holders
 }

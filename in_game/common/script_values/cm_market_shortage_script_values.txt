@@ -468,27 +468,98 @@ cm_market_paper_disp_supply = {
   value = "scope:cm_location.market.goods_supply_in_market(goods:paper)"
 }
 
-# Root is a location. Expects scope:cm_output_good. Levels of that good in the location's
-# market from the per-cycle output counts: this country's levels under construction when the
-# cycle started plus those approved since. The counts sit on the market center location.
-cm_get_market_output_count_for_good = {
+# Max New Supply in Progress per Good. Each market center location holds a per-cycle map of
+# output good to the output this country's levels of it will add: levels under construction when
+# the cycle started plus the auto-expand levels approved since, each at its output per level.
+
+# Expects scope:cm_output_building_type. Base output per level of the type's production method,
+# the largest when it has several, recorded by the hidden window. At least 0.01, so a level in
+# progress always counts toward the one-level minimum.
+cm_get_building_type_output_per_level = {
+  value = 0
+  if = {
+    limit = {
+      has_global_variable_map = cm_building_type_output_per_level
+      is_key_in_global_variable_map = { name = cm_building_type_output_per_level target = scope:cm_output_building_type }
+    }
+    add = "global_variable_map(cm_building_type_output_per_level|scope:cm_output_building_type)"
+  }
+  min = 0.01
+}
+
+# Root is a location. Current raw material output per RGO level. At least 0.01, so a level in
+# progress always counts toward the one-level minimum.
+cm_get_rgo_output_per_level = {
+  value = 0
+  if = {
+    limit = { cm_modifier_rgo_level > 0 }
+    add = raw_material_output
+    divide = cm_modifier_rgo_level
+  }
+  min = 0.01
+}
+
+# Root is a building. Expects scope:cm_output_building_type. Output of the building's levels under construction.
+cm_get_building_new_supply_under_construction = {
+  value = building_levels_under_construction
+  multiply = cm_get_building_type_output_per_level
+}
+
+# Root is a location. Output of the location's RGO levels under construction.
+cm_get_rgo_new_supply_under_construction = {
+  value = cm_get_rgos_under_construction
+  multiply = cm_get_rgo_output_per_level
+}
+
+# Root is a location. Expects scope:cm_output_good. New supply of that good in progress in the
+# location's market, from the per-cycle map on the market center.
+cm_get_market_new_supply_for_good = {
   value = 0
   market = {
     location = {
       if = {
         limit = {
-          has_variable_map = cm_q_output_count
-          is_key_in_variable_map = { name = cm_q_output_count target = scope:cm_output_good }
+          has_variable_map = cm_q_new_supply
+          is_key_in_variable_map = { name = cm_q_new_supply target = scope:cm_output_good }
         }
-        add = "variable_map(cm_q_output_count|scope:cm_output_good)"
+        add = "variable_map(cm_q_new_supply|scope:cm_output_good)"
       }
     }
   }
 }
 
-# Root is a location. Expects scope:cm_building_type. Market output count for the type's
+# Root is a location. Expects scope:cm_output_good. The market's current supply of the good.
+cm_get_market_supply_for_good = {
+  value = "market.goods_supply_in_market(scope:cm_output_good)"
+}
+
+# Root is a location. Expects scope:cm_output_good and scope:cm_country. The most new supply that
+# may be in progress before the cap stops further levels.
+cm_get_market_new_supply_limit_for_good = {
+  value = cm_get_market_supply_for_good
+  multiply = scope:cm_country.var:cm_expand_max_new_supply
+  divide = 100
+}
+
+# Root is a location. Expects scope:cm_output_good. New supply in progress as a percentage of the
+# market's current supply, for tooltips; 1000 when there is some but the market has no supply yet.
+cm_get_market_new_supply_share_for_good = {
+  value = 0
+  if = {
+    limit = { cm_get_market_supply_for_good > 0 }
+    add = cm_get_market_new_supply_for_good
+    divide = cm_get_market_supply_for_good
+    multiply = 100
+  }
+  else_if = {
+    limit = { cm_get_market_new_supply_for_good > 0 }
+    add = 1000
+  }
+}
+
+# Root is a location. Expects scope:cm_building_type. Market new supply in progress of the type's
 # output good; 0 for types without one.
-cm_get_market_output_count = {
+cm_get_market_new_supply = {
   value = 0
   if = {
     limit = {
@@ -496,16 +567,63 @@ cm_get_market_output_count = {
       is_key_in_global_variable_map = { name = cm_building_type_to_produced_good target = scope:cm_building_type }
     }
     "global_variable_map(cm_building_type_to_produced_good|scope:cm_building_type)" = { save_temporary_scope_as = cm_output_good }
-    add = cm_get_market_output_count_for_good
+    add = cm_get_market_new_supply_for_good
   }
 }
 
-# Root is a location. Market output count for the location's RGO raw material.
-cm_get_market_rgo_output_count = {
+# Root is a location. Expects scope:cm_building_type and scope:cm_country. Cap on the type's
+# output good; 0 for types without one.
+cm_get_market_new_supply_limit = {
+  value = 0
+  if = {
+    limit = {
+      has_global_variable_map = cm_building_type_to_produced_good
+      is_key_in_global_variable_map = { name = cm_building_type_to_produced_good target = scope:cm_building_type }
+    }
+    "global_variable_map(cm_building_type_to_produced_good|scope:cm_building_type)" = { save_temporary_scope_as = cm_output_good }
+    add = cm_get_market_new_supply_limit_for_good
+  }
+}
+
+# Root is a location. Expects scope:cm_building_type. Tooltip share for the type's output good.
+cm_get_market_new_supply_share = {
+  value = 0
+  if = {
+    limit = {
+      has_global_variable_map = cm_building_type_to_produced_good
+      is_key_in_global_variable_map = { name = cm_building_type_to_produced_good target = scope:cm_building_type }
+    }
+    "global_variable_map(cm_building_type_to_produced_good|scope:cm_building_type)" = { save_temporary_scope_as = cm_output_good }
+    add = cm_get_market_new_supply_share_for_good
+  }
+}
+
+# Root is a location. Market new supply in progress of the location's RGO raw material.
+cm_get_market_rgo_new_supply = {
   value = 0
   if = {
     limit = { exists = raw_material }
     raw_material = { save_temporary_scope_as = cm_output_good }
-    add = cm_get_market_output_count_for_good
+    add = cm_get_market_new_supply_for_good
+  }
+}
+
+# Root is a location. Expects scope:cm_country. Cap on the location's RGO raw material.
+cm_get_market_rgo_new_supply_limit = {
+  value = 0
+  if = {
+    limit = { exists = raw_material }
+    raw_material = { save_temporary_scope_as = cm_output_good }
+    add = cm_get_market_new_supply_limit_for_good
+  }
+}
+
+# Root is a location. Tooltip share for the location's RGO raw material.
+cm_get_market_rgo_new_supply_share = {
+  value = 0
+  if = {
+    limit = { exists = raw_material }
+    raw_material = { save_temporary_scope_as = cm_output_good }
+    add = cm_get_market_new_supply_share_for_good
   }
 }

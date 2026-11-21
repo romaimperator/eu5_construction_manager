@@ -5,6 +5,8 @@ cm_populate_building_types_to_process = {
   clear_global_variable_list = cm_building_types_to_process
   set_global_variable = { name = cm_building_types_to_process_count value = 0 }
   clear_global_variable_map = cm_building_type_processed
+  # cm_produced_good keeps the largest output per type, so stale values from an older game version must go
+  clear_global_variable_map = cm_building_type_output_per_level
   every_building_type = {
     add_to_global_variable_list = { name = cm_building_types_to_process target = this }
     change_global_variable = { name = cm_building_types_to_process_count add = 1 }

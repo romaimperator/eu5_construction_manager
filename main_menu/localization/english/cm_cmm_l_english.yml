@@ -61,7 +61,7 @@
  cm__expand_metric_option_4_name: "@efficiency! ROI (Profit)"
  cm__expand_metric_option_4_desc: "Add a new level only when its profit recoups the build cost within your set Max ROI Years."
  cm__expand_max_risk_name: "Max Expansion Risk"
- cm__expand_max_risk_desc: "The highest expansion risk auto-expand buildings will accept. The game rates each one-level expansion from No Risk to High Risk by projecting how the new level would move the prices of its inputs and outputs, and with them its profit, over the next 6 months. This is the risk badge shown in the build view. The rating does not account for other constructions already underway (Max Levels in Progress per Good limits those), and RGOs have no rating, so this does not apply to them."
+ cm__expand_max_risk_desc: "The highest expansion risk auto-expand buildings will accept. The game rates each one-level expansion from No Risk to High Risk by projecting how the new level would move the prices of its inputs and outputs, and with them its profit, over the next 6 months. This is the risk badge shown in the build view. The rating does not account for other constructions already underway (Max New Supply in Progress per Good limits those), and RGOs have no rating, so this does not apply to them."
  cm__expand_max_risk_option_1_name: "Any"
  cm__expand_max_risk_option_1_desc: "Expand regardless of the expansion risk rating."
  cm__expand_max_risk_option_2_name: "#M Medium Risk#!"
@@ -72,8 +72,8 @@
  cm__expand_max_risk_option_4_desc: "Only expand when the expansion is rated No Risk."
  cm__expand_projected_profit_name: "Judge Projected Profit"
  cm__expand_projected_profit_desc: "When on, auto-expand buildings applies the Auto-Expand Metric to the tax income or profit per level that the game projects 6 months after one more level, instead of today's value. This is the same estimate behind the expansion risk badge in the build view. A new level raises the price of its inputs and lowers the price of its outputs, so this skips levels that only meet your threshold before they are built. Does not apply to RGOs or to buildings exempt from the metric."
- cm__expand_max_per_good_name: "Max Levels in Progress per Good"
- cm__expand_max_per_good_desc: "Auto-expand stops adding building and RGO levels that produce a good in a market once this many of your levels producing that good there are under construction or queued this month. The expansion risk rating and the projected profit both ignore constructions already underway, so this limits how much new supply can pile up before prices react. Set to 0 for no limit."
+ cm__expand_max_new_supply_name: "Max New Supply in Progress per Good"
+ cm__expand_max_new_supply_desc: "Auto-expand stops adding building and RGO levels that produce a good in a market once your levels of that good under construction or queued there add this percentage of the market's current supply. One level is always allowed when none are in progress, so a good new to the market can still start. Each building level counts at its base output and each RGO level at its current output. The expansion risk rating and the projected profit both ignore constructions already underway, so this limits how much new supply can pile up before prices react. Set to 0 for no limit."
 
  # Auto-Build (auto_build) Tab
  cm__auto_build_name: "Auto-Build"
@@ -264,7 +264,7 @@
  cm__expand_metric: "cm__expand_metric"
  cm__expand_max_risk: "cm__expand_max_risk"
  cm__expand_projected_profit: "cm__expand_projected_profit"
- cm__expand_max_per_good: "cm__expand_max_per_good"
+ cm__expand_max_new_supply: "cm__expand_max_new_supply"
  cm__auto_build_list: "cm__auto_build_list"
  cm__auto_build_list__enabled: "cm__auto_build_list__enabled"
  cm__auto_build_list__in_subjects: "cm__auto_build_list__in_subjects"

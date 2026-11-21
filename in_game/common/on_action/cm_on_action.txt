@@ -85,7 +85,7 @@ cm_unified_auto_expand = {
 			set_variable = { name = cm_q_progress_last value = 0 }
 			set_variable = { name = cm_q_stall_rounds value = 0 }
 			cm_reset_market_committed_demand = yes
-			cm_reset_market_output_counts = yes
+			cm_reset_market_new_supply = yes
 			if = { limit = { cm_market_output_cap_active = yes }
 				cm_count_market_output_under_construction = yes
 			}

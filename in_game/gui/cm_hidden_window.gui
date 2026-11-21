@@ -66,7 +66,7 @@ widget = {
 										visible = "[ProductionMethod.IsProducing]"
 										state = {
 											name = cm_building_type_section_produced_good_state
-											on_finish = "[GetScriptedGui('cm_produced_good').Execute(GuiScope.AddScope('cm_building_type', BuildingType.MakeScope).AddScope('cm_produced_good', ProductionMethod.GetProduced.MakeScope).End)]"
+											on_finish = "[GetScriptedGui('cm_produced_good').Execute(GuiScope.AddScope('cm_building_type', BuildingType.MakeScope).AddScope('cm_produced_good', ProductionMethod.GetProduced.MakeScope).AddScope('cm_output_per_level', MakeScopeValue(ProductionMethod.GetOutput)).End)]"
 										}
 									}
 								}

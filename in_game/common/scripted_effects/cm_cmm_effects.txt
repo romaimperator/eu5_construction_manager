@@ -115,21 +115,22 @@ cm_register_cmf_mod = {
 		alias = cm_expand_projected_profit
 	}
 
-	# Per market and output good, the most levels under construction or approved this cycle
-	# that auto-expand buildings and RGOs will add to; 0 turns the cap off.
+	# Per market and output good, the most new supply from levels under construction or approved
+	# this cycle, as a percentage of the market's current supply, before auto-expand buildings and
+	# RGOs stop adding levels of it; one level is always allowed. 0 turns the cap off.
 	cmm_register_slider_setting = {
 		mod_id = cm
-		setting_id = expand_max_per_good
+		setting_id = expand_max_new_supply
 		tab_id = settings
 		group_id = priority_list
-		default_value = 2
+		default_value = 20
 		min_value = 0
-		max_value = 20
-		step_value = 1
+		max_value = 200
+		step_value = 5
 	}
 	cmm_sync_setting_alias = {
-		setting = cm__expand_max_per_good
-		alias = cm_expand_max_per_good
+		setting = cm__expand_max_new_supply
+		alias = cm_expand_max_new_supply
 	}
 
 	cmm_register_slider_setting = {
@@ -814,10 +815,10 @@ cm_handle_cmf_callback = {
 				alias = cm_expand_projected_profit
 			}
 		}
-		flag:cm__expand_max_per_good = {
+		flag:cm__expand_max_new_supply = {
 			cmm_sync_setting_alias = {
-				setting = cm__expand_max_per_good
-				alias = cm_expand_max_per_good
+				setting = cm__expand_max_new_supply
+				alias = cm_expand_max_new_supply
 			}
 		}
 		# Auto Urbanize (auto_urbanize) Tab

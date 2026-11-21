@@ -513,7 +513,7 @@ template cm_Building_Autoexpand_Tooltip {
 						}
 					}
 					cm_tooltip_row = {
-						visible = "[And(GetScriptedGui('cm_is_building_type_producing').IsShown(GuiScope.SetRoot(Building.MakeScope).AddScope('cm_building_type', Building.GetType.MakeScope).End), GreaterThan_CFixedPoint(GetPlayer.MakeScope.GetVariable('cm_expand_max_per_good').GetValue, '(CFixedPoint)0'))]"
+						visible = "[And(GetScriptedGui('cm_is_building_type_producing').IsShown(GuiScope.SetRoot(Building.MakeScope).AddScope('cm_building_type', Building.GetType.MakeScope).End), GreaterThan_CFixedPoint(GetPlayer.MakeScope.GetVariable('cm_expand_max_new_supply').GetValue, '(CFixedPoint)0'))]"
 						blockoverride "yes_visible" {
 							visible = "[GetScriptedGui('cm_output_cap_shown').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('cm_building_type', Building.GetType.MakeScope).AddScope('cm_country', GetPlayer.MakeScope).End)]"
 						}
@@ -1055,7 +1055,7 @@ template cm_Building_Type_Autoexpand_Tooltip {
 						}
 					}
 					cm_tooltip_row = {
-						visible = "[And(GetScriptedGui('cm_is_building_type_producing').IsShown(GuiScope.SetRoot(BuildingType.MakeScope).AddScope('cm_building_type', BuildingType.MakeScope).End), GreaterThan_CFixedPoint(GetPlayer.MakeScope.GetVariable('cm_expand_max_per_good').GetValue, '(CFixedPoint)0'))]"
+						visible = "[And(GetScriptedGui('cm_is_building_type_producing').IsShown(GuiScope.SetRoot(BuildingType.MakeScope).AddScope('cm_building_type', BuildingType.MakeScope).End), GreaterThan_CFixedPoint(GetPlayer.MakeScope.GetVariable('cm_expand_max_new_supply').GetValue, '(CFixedPoint)0'))]"
 						blockoverride "yes_visible" {
 							visible = "[GetScriptedGui('cm_output_cap_shown').IsShown(GuiScope.SetRoot(Location.MakeScope).AddScope('cm_building_type', BuildingType.MakeScope).AddScope('cm_country', GetPlayer.MakeScope).End)]"
 						}

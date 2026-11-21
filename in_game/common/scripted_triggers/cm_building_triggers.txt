@@ -180,22 +180,24 @@ cm_gui_risk_gate_passes = {
 	}
 }
 
-# Expects scope:cm_country. True when Max Levels in Progress per Good is above 0.
+# Expects scope:cm_country. True when Max New Supply in Progress per Good is above 0.
 cm_market_output_cap_active = {
 	scope:cm_country = {
-		exists = var:cm_expand_max_per_good
-		var:cm_expand_max_per_good > 0
+		exists = var:cm_expand_max_new_supply
+		var:cm_expand_max_new_supply > 0
 	}
 }
 
 # Same-good cap for the GUI construction executor. Root is the location. Expects scopes:
-# country, building_type. Passes while the market holds fewer of this country's levels of the
-# type's output good, under construction or approved this cycle, than the cap. Types without
-# an output good count 0.
+# country, building_type. Passes while none of this country's levels of the type's output good
+# are under construction or approved this cycle in the market, or while their output is below
+# the cap's share of the market's current supply. The level's own output is left out so a
+# large level is not held back where small ones still fit. Types without an output good pass.
 cm_gui_output_cap_passes = {
 	OR = {
 		cm_market_output_cap_active = no
-		cm_get_market_output_count < scope:cm_country.var:cm_expand_max_per_good
+		cm_get_market_new_supply <= 0
+		cm_get_market_new_supply < cm_get_market_new_supply_limit
 	}
 }
 

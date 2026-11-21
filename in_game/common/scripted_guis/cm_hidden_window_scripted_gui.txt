@@ -340,9 +340,24 @@ cm_construction_demand = {
 }
 
 cm_produced_good = {
-	saved_scopes = { cm_building_type produced_good }
+	saved_scopes = { cm_building_type produced_good cm_output_per_level }
 	effect = {
 		add_to_global_variable_map = { name = cm_building_type_to_produced_good key = scope:cm_building_type value = scope:cm_produced_good }
+		# Base output per level for Max New Supply in Progress per Good. Runs once per producing method,
+		# so a type with several methods keeps the largest.
+		if = {
+			limit = {
+				has_global_variable_map = cm_building_type_output_per_level
+				is_key_in_global_variable_map = { name = cm_building_type_output_per_level target = scope:cm_building_type }
+			}
+			if = {
+				limit = { "global_variable_map(cm_building_type_output_per_level|scope:cm_building_type)" < scope:cm_output_per_level }
+				add_to_global_variable_map = { name = cm_building_type_output_per_level key = scope:cm_building_type value = scope:cm_output_per_level }
+			}
+		}
+		else = {
+			add_to_global_variable_map = { name = cm_building_type_output_per_level key = scope:cm_building_type value = scope:cm_output_per_level }
+		}
 		switch = { trigger = scope:cm_produced_good
 			goods:books = {
 				if = { limit = { has_global_variable_map = cm_construction_demand_books is_key_in_global_variable_map = { name = cm_construction_demand_books target = scope:cm_building_type } }
