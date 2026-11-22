@@ -302,9 +302,10 @@ cm_gui_try_urbanize = {
 }
 # Food building construction-queue executor. Root is the location; re-checks build-queue slots
 # and the food gold reserve at drain time, then approves the staged food building.
-# Subject locations build via script. Expects scopes: country, building_type, cost, can_build.
+# Subject locations build via script. Expects scopes: country, location (read by the RGO cost in the
+# gold threshold), building_type, cost, can_build.
 cm_gui_try_food_building = {
-	saved_scopes = { cm_country cm_building_type cm_cost cm_can_build }
+	saved_scopes = { cm_country cm_location cm_building_type cm_cost cm_can_build }
 	is_valid = {
 		always = yes
 	}
@@ -340,9 +341,10 @@ cm_gui_try_food_building = {
 	}
 }
 # Food RGO construction-queue executor. Root is the location; re-checks build-queue slots
-# and the food gold reserve at drain time, then upgrades the RGO. Expects scopes: country.
+# and the food gold reserve at drain time, then upgrades the RGO. Expects scopes: country, location
+# (the RGO cost in the gold threshold reads scope:cm_location).
 cm_gui_try_food_rgo = {
-	saved_scopes = { cm_country }
+	saved_scopes = { cm_country cm_location }
 	is_valid = {
 		always = yes
 	}
