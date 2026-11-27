@@ -14,6 +14,22 @@ cm_q_fire_approved_gate = {
 	}
 }
 
+# Gates the hidden window's engine automation watcher, which runs the effect as soon as this shows.
+# The Automation panel toggle and vanilla Alt+click auto-expand toggles (including ones from a GUI
+# mod loaded after this one) switch the engine's own auto-expand back on mid-month. Root is the player.
+cm_engine_auto_expand_on = {
+	is_shown = {
+		OR = {
+			is_system_automated = expandbuildings
+			is_system_automated = expandrgo
+		}
+	}
+	effect = {
+		if = { limit = { debug_only = yes } debug_log = "CM: switching the engine's auto-expand automation back off" }
+		cm_suppress_engine_automation = yes
+	}
+}
+
 # Ends the cycle after the fire pass. Root is the player.
 cm_q_end_cycle = {
 	effect = {

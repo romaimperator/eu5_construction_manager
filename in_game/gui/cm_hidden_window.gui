@@ -1,6 +1,6 @@
-﻿# Always-present hidden window that classifies every building type once per lobby. Engine bindings like
-# IsProducing and GetNextReplacementBuilding read only in GUI, so classification runs here and writes
-# maps that script reads.
+﻿# Always-present hidden window that classifies every building type once per lobby and keeps the engine's
+# own auto-expand off. Engine bindings like IsProducing and GetNextReplacementBuilding read only in GUI,
+# so classification runs here and writes maps that script reads.
 widget = {
 	name = "cm_hidden_window"
 	# Keeps descendant visibility gates re-evaluating each frame.
@@ -29,6 +29,20 @@ widget = {
 			state = {
 				name = cm_building_type_pass_init
 				on_finish = "[PdxGuiTriggerAllAnimations('cm_building_type_section_buildings_init_state')]"
+			}
+		}
+
+		# Engine automation watcher: switches the engine's own auto-expand back off the moment it turns on,
+		# instead of waiting for the monthly pulse. visible_at_creation = no gives a save loaded with it
+		# already on a first show too.
+		widget = {
+			size = { 0 0 }
+			visible_at_creation = no
+			visible = "[And(GetPlayer.Exists, GetScriptedGui('cm_engine_auto_expand_on').IsShown(GuiScope.SetRoot(GetPlayer.MakeScope).End))]"
+			state = {
+				name = _show
+				duration = 0
+				on_start = "[GetScriptedGui('cm_engine_auto_expand_on').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).End)]"
 			}
 		}
 

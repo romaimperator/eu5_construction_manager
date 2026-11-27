@@ -9,7 +9,8 @@
 
 # The Automation panel's category toggle can switch the engine's own auto-expand systems
 # back on mid-session; they would then expand vanilla-marked buildings and RGOs outside
-# this mod's settings.
+# this mod's settings. The hidden window's watcher switches them off right away; this is
+# the fallback if it misses one.
 cm_monthly_suppress_engine_automation = {
 	effect = {
 		cm_suppress_engine_automation = yes

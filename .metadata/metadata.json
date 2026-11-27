@@ -1,7 +1,7 @@
 {
     "name": "Construction Manager Dev",
     "id": "romaimperator.construction_manager.dev",
-    "version": "2.2.15",
+    "version": "2.2.16",
     "game_id": "eu5",
     "supported_game_version": "1.4.*",
     "cm_last_updated_game_version": "1.4.9",
