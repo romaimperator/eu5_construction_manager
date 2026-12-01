@@ -1,6 +1,8 @@
 ﻿# Country trigger. Returns yes when the country currently meets the per-right
 # prerequisites for the town right in scope:cm_town_right: the
 # unlocking advance if any, plus the right's `potential` block if any.
+# Charters whose upgraded right is unlocked fail, since the engine no longer
+# offers them in the grant window.
 # The basic city_building_advance gate is checked separately at the call site
 # via modifier:can_grant_town_rights = yes.
 # Rights with no tech and no potential default to yes.
@@ -25,6 +27,16 @@ cm_auto_town_rights_potential_passes = {
 	trigger_else_if = {
 		limit = { scope:cm_town_right = town_rights_type:royal_staple_rights }
 		has_advance = town_rights_enable
+	}
+	# Charters the engine stops offering once the right they upgrade to is unlocked.
+	# From then on an existing one can only be upgraded, not granted anew.
+	trigger_else_if = {
+		limit = { scope:cm_town_right = town_rights_type:market_charter }
+		NOT = { has_advance = town_rights_enable }
+	}
+	trigger_else_if = {
+		limit = { scope:cm_town_right = town_rights_type:staple_port }
+		NOT = { has_advance = town_rights_enable }
 	}
 	# Rights gated by a potential block.
 	trigger_else_if = {
