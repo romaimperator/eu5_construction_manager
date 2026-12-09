@@ -1,0 +1,194 @@
+﻿# vanilla: in_game/gui/town_rights.gui
+# mod: in_game/gui/cm_cmf_vanilla_type_updates.gui
+
+template industry_slot_item {
+	widget = {
+		layoutpolicy_horizontal = expanding
+		layoutpolicy_vertical = expanding
+		minimumsize = { 165 -1 }
+
+		card_list_button = {
+			visible = "[Not(IndustryPromotionSlot.IsEmpty)]"
+			size = { 100% 100% }
+
+			datacontext = "[GetQuickIndustryBuildings(IndustryPromotionSlot.GetArea, IndustryPromotionSlot.GetType)]"
+
+			tooltipwidget = {
+				using = IndustryPromotion_tooltip
+			}
+
+			action_tooltip = {
+				click_type = right
+				click_mode = confirm
+				title = "UNPROMOTE_INDUSTRY_FROM"
+				on_action = "[IndustryPromotionSlot.Revoke]"
+				enabled = "[Not(IndustryPromotionSlot.IsEmpty)]"
+			}
+
+			action_tooltip = {
+				click_type = left
+				click_mode = single
+				title = "PROMOTE_INDUSTRY"
+				cost = "[GetPromoteIndustryCost]"
+				on_action = "[SelectIndustryPromotion]"
+				enabled = "[Not(IndustryPromotionSlot.IsEmpty)]"
+			}
+
+			vbox = {
+				size = { 100% 100% }
+				margin = { 5 5 }
+				spacing = 0
+
+				widget = {
+					layoutpolicy_horizontal = expanding
+					size = { -1 56 }
+					icon = {
+						parentanchor = hcenter
+						position = { 0 2 }
+						size = { 52 52 }
+						texture = "[IndustryPromotionSlot.GetPromotion.GetIcon]"
+						texture_density = 2
+						using = bg_circle_piechart
+					}
+				}
+				text_single = {
+					layoutpolicy_horizontal = expanding
+					size = { -1 20 }
+					autoresize = no
+					using = Font_Size_Medium
+					margin_top = -4
+					align = center|nobaseline
+					elide = right
+					fontsize_min = 12
+					default_format = "#T"
+					text = "[IndustryPromotionSlot.GetType.GetNameWithNoTooltip]"
+				}
+
+				vbox = {
+					using = bg_number_container_bckg
+					blockoverride "number_container_extra" {
+						margin = { 1 1 }
+					}
+					layoutpolicy_horizontal = preferred
+					spacing = 8
+
+					text_single = {
+						layoutpolicy_horizontal = expanding
+						size = { -1 16 }
+						autoresize = no
+						using = Font_Size_Small
+						align = center|nobaseline
+						elide = right
+						fontsize_min = 11
+						margin_top = 15
+						raw_text = "@area! [IndustryPromotionSlot.GetAreaName]"
+					}
+
+					hbox = {
+						layoutpolicy_horizontal = preferred
+						margin = { 2 0 }
+						spacing = 4
+
+						text_single = {
+							layoutpolicy_horizontal = preferred
+							minimumsize = { 30 -1 }
+							autoresize = yes
+							align = nobaseline
+							elide = right
+							fontsize_min = 11
+							raw_text = "[GetAreaIndustryTaxBase(IndustryPromotionSlot.GetArea, IndustryPromotionSlot.GetType)|+=2]@tax_base!"
+						}
+						text_single = {
+							layoutpolicy_horizontal = preferred
+							minimumsize = { 30 -1 }
+							autoresize = yes
+							align = nobaseline
+							elide = right
+							fontsize_min = 11
+							raw_text = "[GetAreaIndustryIncome(IndustryPromotionSlot.GetArea, IndustryPromotionSlot.GetType)|+=2]@income!"
+						}
+
+						hbox = {
+							spacing = 1
+
+							text_single = {
+								autoresize = yes
+								align = nobaseline
+								raw_text = "[GetAreaIndustryLevels(IndustryPromotionSlot.GetArea, IndustryPromotionSlot.GetType)|0]"
+							}
+							icon = {
+								size = { 16 16 }
+								texture = "gfx/interface/icons/industry_types/_default.dds"
+							}
+						}
+					}
+				}
+
+				widget = {
+					layoutpolicy_horizontal = expanding
+					size = { -1 34 }
+					visible = "[DataModelHasItems(IndustryPromotionSlot.GetLocationModifierIcons)]"
+
+					overlappingitembox = {
+						parentanchor = center
+						maximumsize = { 120 30 }
+						direction = horizontal
+						autoresize = yes
+						spacing = 2
+						datamodel = "[IndustryPromotionSlot.GetLocationModifierIcons]"
+						item = {
+							icon = {
+								size = { 28 28 }
+								texture = "[IndustryModifierIcon.GetIcon]"
+								using = bg_output_good
+							}
+						}
+					}
+				}
+
+				expand = {}
+			}
+		}
+
+		estate_add_reform_button = {
+			visible = "[IndustryPromotionSlot.IsEmpty]"
+			size = { 100% 100% }
+			blockoverride "estate_add_reform_button_icon_size" { size = { 40 40 } }
+			blockoverride "estate_add_reform_button" {
+				card_list_button_2 = {
+					size = { 100% 100% }
+					tooltipwidget = {
+						BasicFunctionalTooltip = {}
+					}
+					action_tooltip = {
+						click_type = left
+						click_mode = single
+						title = "PROMOTE_INDUSTRY"
+						cost = "[GetPromoteIndustryCost]"
+						on_action = "[SelectIndustryPromotion]"
+						enabled = "[IndustryPromotionSlot.IsEmpty]"
+					}
+
+					icon = {
+						parentanchor = center
+						size = { 40 40 }
+						texture = "gfx/interface/buttons/estate_privileges/ep_plus.dds"
+						texture_density = 2
+
+						modify_texture = {
+							using = color_new_gold_texture
+							blend_mode = add
+						}
+
+						glow = {
+							name = "drop_shadow"
+							glow_radius = 3
+							color = {0.0 0.0 0.0 1.0}
+							alpha = 0.8
+						}
+					}
+				}
+			}
+		}
+	}
+}
