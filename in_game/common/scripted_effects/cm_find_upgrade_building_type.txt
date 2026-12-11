@@ -1,12 +1,5 @@
-﻿# Effect expects building_type scope. Sets the scope return_scope to the upgrade building type, or leaves it unset if not upgradeable.
-# Upgrade mappings are populated by the hidden window GUI via BuildingType.GetNextReplacementBuilding.
-cm_find_upgrade_building_type = {
-	if = { limit = { is_key_in_global_variable_map = { name = cm_building_type_to_upgrade_type target = this } }
-		"global_variable_map(cm_building_type_to_upgrade_type|this)" = { save_scope_as = cm_return_scope }
-	} else = {
-		if = { limit = { debug_only = yes } debug_log = "No upgrade building type found" }
-	}
-}
+﻿# Upgrade mappings in cm_building_type_to_upgrade_type are populated by the hidden window GUI from
+# BuildingType.GetReplacedBy, so they hold every chain whether or not its advance is researched.
 
 # Root is the building type. Expects scope:cm_country.
 # Saves the first non-obsolete type along the cm_building_type_to_upgrade_type chain

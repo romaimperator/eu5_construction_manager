@@ -576,6 +576,8 @@ cm_run_auto_build = {
 				} else = {
 					set_local_variable = { name = cm_auto_build_include_subjects value = 0 }
 				}
+				# The row's settings stay keyed by its own type after resolution
+				scope:cm_building_type = { save_scope_as = cm_auto_build_list_type }
 				# Resolve obsolete building type to current non-obsolete upgrade, e.g. dock -> dry_dock
 				cm_auto_build_resolve_building_type = yes
 				if = {

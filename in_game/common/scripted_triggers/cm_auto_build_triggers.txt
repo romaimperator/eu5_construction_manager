@@ -103,6 +103,8 @@ cm_location_has_no_auto_build_chain_predecessor = {
 }
 
 # Root is the location. Expects the building type as a target, also expects the scope country.
+# Min control and min discount come from the list row in scope:cm_auto_build_list_type, which differs
+# from the target when an obsolete row builds its current tier.
 cm_auto_build_will_auto_build = {
 	scope:cm_country = { cm_should_pause_auto_expand = no }
 	save_temporary_scope_as = cm_location
@@ -128,13 +130,13 @@ cm_location_allowed_to_build = {
 	scope:cm_country = { can_build_building = $target$ }
 }
 
-# Expects scopes: country, location
+# Expects scopes: country, location, cm_auto_build_list_type
 # Expects param: target => building_type
 cm_auto_build_check_meets_minimum_control = {
 	scope:cm_location.max_control >= $target$.cm_get_minimum_control_for_auto_build
 }
 
-# Expects scopes: country, location
+# Expects scopes: country, location, cm_auto_build_list_type
 # Expects param: target => building_type
 # The 0.005 added is a 0.5% tolerance so that a setting of -33% matches a cost
 # adjustment of -32.5%, avoiding float-rounding misses at the boundary.

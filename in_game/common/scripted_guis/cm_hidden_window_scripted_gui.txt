@@ -185,7 +185,7 @@ cm_should_building_type_section_show = {
 
 # Root is the country
 cm_building_type_section_buildings_init = {
-	saved_scopes = { cm_building_type is_producing is_multiple_levels is_fort pop_type upgrade_type }
+	saved_scopes = { cm_building_type is_producing is_multiple_levels is_fort pop_type }
 	effect = {
 		# debug_log = "CM: Initializing buildings [TopScope.sBuildingType('building_type').GetNameWithNoTooltip]"
 
@@ -211,11 +211,6 @@ cm_building_type_section_buildings_init = {
 			add_to_global_variable_map = { name = cm_building_type_to_pop_type key = scope:cm_building_type value = scope:cm_pop_type }
 		}
 
-		# Set the building type that this building upgrades into if there is one
-		if = { limit = { exists = scope:cm_upgrade_type }
-			add_to_global_variable_map = { name = cm_building_type_to_upgrade_type key = scope:cm_building_type value = scope:cm_upgrade_type }
-	  }
-
 		# Set that this building type has been processed
 		add_to_global_variable_map = { name = cm_building_type_processed key = scope:cm_building_type value = 1 }
 
@@ -226,7 +221,20 @@ cm_building_type_section_buildings_init = {
 			global_variable_map_size = { name = cm_building_type_processed value >= global_var:cm_building_types_to_process_count }
 		} }
 			remove_global_variable = cm_process_buildings
+			# The load-time visibility pass ran before the upgrade chains were known.
+			cm_update_auto_build_list_visibility = yes
 		}
+	}
+}
+
+# Root is the player. Records that cm_upgrade_type replaces cm_building_type, from
+# BuildingType.GetReplacedBy in the hidden window. That list comes from the game's building
+# data whatever the player has unlocked, so a chain such as dock -> dry_dock is known before
+# its advance is researched.
+cm_building_type_replaced_by_init = {
+	saved_scopes = { cm_building_type cm_upgrade_type }
+	effect = {
+		add_to_global_variable_map = { name = cm_building_type_to_upgrade_type key = scope:cm_building_type value = scope:cm_upgrade_type }
 	}
 }
 

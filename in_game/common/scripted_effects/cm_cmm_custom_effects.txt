@@ -545,6 +545,7 @@ cm_rebuild_auto_food_lookups = {
 cm_update_auto_build_list_visibility = {
 	if = {
 		limit = { has_variable_list = cmm_list_items_cm__auto_build_list }
+		save_scope_as = cm_country
 		cmm_for_each_list_item = {
 			setting = cm__auto_build_list
 			effect = cm_auto_build_list_update_visibility_item
@@ -554,20 +555,34 @@ cm_update_auto_build_list_visibility = {
 
 # Callback for cmm_for_each_list_item. Shows or hides item $i$ based on advance status.
 # $i$ = item position in the list. $setting$ = composite key. scope:cmm_list_current_item_value = building_type.
+# A row whose building is obsolete stands for its upgrade chain, e.g. dock -> dry_dock: it shows
+# while the current tier can be built, and var:cm_auto_build_tier_i$i$ holds that tier for the
+# row's label.
 # Root: country
 cm_auto_build_list_update_visibility_item = {
+	scope:cmm_list_current_item_value = { cm_find_current_building_type = yes }
 	if = {
-		limit = { can_build_building = scope:cmm_list_current_item_value }
+		limit = { can_build_building = scope:cm_current_building_type }
 		cmm_show_list_item = { mod_id = cm setting_id = auto_build_list item = $i$ }
 	}
 	else = {
 		cmm_hide_list_item = { mod_id = cm setting_id = auto_build_list item = $i$ }
 	}
+	if = {
+		limit = { NOT = { scope:cm_current_building_type = scope:cmm_list_current_item_value } }
+		set_variable = { name = cm_auto_build_tier_i$i$ value = scope:cm_current_building_type }
+	}
+	else_if = {
+		limit = { has_variable = cm_auto_build_tier_i$i$ }
+		remove_variable = cm_auto_build_tier_i$i$
+	}
 
-	# Accept $setting$ param from cmm_for_each_list_item, unused here.
+	# Accept $setting$ param from cmm_for_each_list_item, unused here. The tier variable is read
+	# only by the row's label.
 	if = {
 		limit = { always = no }
 		cmf_suppress = { v = $setting$_$i$ }
+		cmf_suppress = { v = cm_auto_build_tier_i$i$ }
 	}
 }
 

@@ -1,5 +1,5 @@
 ﻿# Always-present hidden window that classifies every building type once per lobby and keeps the engine's
-# own auto-expand off. Engine bindings like IsProducing and GetNextReplacementBuilding read only in GUI,
+# own auto-expand off. Engine bindings like IsProducing and GetReplacedBy read only in GUI,
 # so classification runs here and writes maps that script reads.
 widget = {
 	name = "cm_hidden_window"
@@ -24,6 +24,8 @@ widget = {
 				name = cm_building_type_pass_produced
 				duration = 0.5
 				next = cm_building_type_pass_init
+				# Upgrade chains land before the init pass, whose last type reruns the auto-build list visibility.
+				on_start = "[PdxGuiTriggerAllAnimations('cm_building_type_section_replaced_by_state')]"
 				on_finish = "[PdxGuiTriggerAllAnimations('cm_building_type_section_produced_good_state')]"
 			}
 			state = {
@@ -54,7 +56,20 @@ widget = {
 					datacontext = "[Scope.GetBuildingType]"
 					state = {
 						name = cm_building_type_section_buildings_init_state
-						on_finish = "[GetScriptedGui('cm_building_type_section_buildings_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('cm_building_type', BuildingType.MakeScope).AddScope('cm_is_producing', MakeScopeBool(BuildingType.IsProducing)).AddScope('cm_is_multiple_levels', MakeScopeBool(BuildingType.IsMultipleLevels)).AddScope('cm_is_fort', MakeScopeBool(BuildingType.IsFort)).AddScope('cm_pop_type', BuildingType.GetPopType.MakeScope).AddScope('cm_upgrade_type', BuildingType.GetNextReplacementBuilding(Player.Self).MakeScope).End)]"
+						on_finish = "[GetScriptedGui('cm_building_type_section_buildings_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('cm_building_type', BuildingType.MakeScope).AddScope('cm_is_producing', MakeScopeBool(BuildingType.IsProducing)).AddScope('cm_is_multiple_levels', MakeScopeBool(BuildingType.IsMultipleLevels)).AddScope('cm_is_fort', MakeScopeBool(BuildingType.IsFort)).AddScope('cm_pop_type', BuildingType.GetPopType.MakeScope).End)]"
+					}
+					# The types that replace this one, from the game's building data whatever the player has
+					# unlocked. Inside an item BuildingType is the successor; Scope is still this type's list entry.
+					vbox = {
+						datamodel = "[BuildingType.GetReplacedBy]"
+						item = {
+							widget = {
+								state = {
+									name = cm_building_type_section_replaced_by_state
+									on_finish = "[GetScriptedGui('cm_building_type_replaced_by_init').Execute(GuiScope.SetRoot(GetPlayer.MakeScope).AddScope('cm_building_type', Scope.GetBuildingType.MakeScope).AddScope('cm_upgrade_type', BuildingType.MakeScope).End)]"
+								}
+							}
+						}
 					}
 					vbox = {
 						margin = { 5 0 }

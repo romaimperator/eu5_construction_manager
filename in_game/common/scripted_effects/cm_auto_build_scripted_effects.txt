@@ -4,25 +4,38 @@
 # If scope:cm_building_type is obsolete for this country, walks the upgrade chain
 # and re-saves scope:cm_building_type to the current non-obsolete version.
 # Unrolled to max depth 4: dock -> dry_dock -> shipyard -> grand_shipyard -> naval_base.
+# Stops at an obsolete type with no cm_building_type_to_upgrade_type entry, which can't be built.
 # Also collects the obsolete tiers it walks into cm_auto_build_chain_predecessors.
 cm_auto_build_resolve_building_type = {
 	clear_variable_list = cm_auto_build_chain_predecessors
-	if = { limit = { building_type_is_obsolete = scope:cm_building_type }
+	if = {
+		limit = {
+			building_type_is_obsolete = scope:cm_building_type
+			is_key_in_global_variable_map = { name = cm_building_type_to_upgrade_type target = scope:cm_building_type }
+		}
 		add_to_variable_list = { name = cm_auto_build_chain_predecessors target = scope:cm_building_type }
-		scope:cm_building_type = { cm_find_upgrade_building_type = yes }
-		scope:cm_return_scope = { save_scope_as = cm_building_type }
-		if = { limit = { building_type_is_obsolete = scope:cm_building_type }
+		"global_variable_map(cm_building_type_to_upgrade_type|scope:cm_building_type)" = { save_scope_as = cm_building_type }
+		if = {
+			limit = {
+				building_type_is_obsolete = scope:cm_building_type
+				is_key_in_global_variable_map = { name = cm_building_type_to_upgrade_type target = scope:cm_building_type }
+			}
 			add_to_variable_list = { name = cm_auto_build_chain_predecessors target = scope:cm_building_type }
-			scope:cm_building_type = { cm_find_upgrade_building_type = yes }
-			scope:cm_return_scope = { save_scope_as = cm_building_type }
-			if = { limit = { building_type_is_obsolete = scope:cm_building_type }
+			"global_variable_map(cm_building_type_to_upgrade_type|scope:cm_building_type)" = { save_scope_as = cm_building_type }
+			if = {
+				limit = {
+					building_type_is_obsolete = scope:cm_building_type
+					is_key_in_global_variable_map = { name = cm_building_type_to_upgrade_type target = scope:cm_building_type }
+				}
 				add_to_variable_list = { name = cm_auto_build_chain_predecessors target = scope:cm_building_type }
-				scope:cm_building_type = { cm_find_upgrade_building_type = yes }
-				scope:cm_return_scope = { save_scope_as = cm_building_type }
-				if = { limit = { building_type_is_obsolete = scope:cm_building_type }
+				"global_variable_map(cm_building_type_to_upgrade_type|scope:cm_building_type)" = { save_scope_as = cm_building_type }
+				if = {
+					limit = {
+						building_type_is_obsolete = scope:cm_building_type
+						is_key_in_global_variable_map = { name = cm_building_type_to_upgrade_type target = scope:cm_building_type }
+					}
 					add_to_variable_list = { name = cm_auto_build_chain_predecessors target = scope:cm_building_type }
-					scope:cm_building_type = { cm_find_upgrade_building_type = yes }
-					scope:cm_return_scope = { save_scope_as = cm_building_type }
+					"global_variable_map(cm_building_type_to_upgrade_type|scope:cm_building_type)" = { save_scope_as = cm_building_type }
 				}
 			}
 		}
