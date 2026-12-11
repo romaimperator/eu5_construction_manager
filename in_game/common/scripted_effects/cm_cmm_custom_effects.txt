@@ -113,6 +113,9 @@ cm_cmm_post_registration = {
 	cmm_set_list_field_default_for_item = { mod_id = cm setting_id = auto_build_list field_id = min_control item = 1 value = 0 }
 	cmm_set_list_field_default_for_item = { mod_id = cm setting_id = auto_build_list field_id = min_control item = 3 value = 0 }
 
+	# mercury_patio (item 31) needs only 1 RGO level by default.
+	cmm_set_list_field_default_for_item = { mod_id = cm setting_id = auto_build_list field_id = min_rgos item = 31 value = 1 }
+
 	# Auto-expand buildings and RGOs start enabled; auto-build capital builds regardless of construction material prices.
 	cmm_set_list_field_default_for_item = { mod_id = cm setting_id = priority_list field_id = enabled item = 1 value = 1 }
 	cmm_set_list_field_default_for_item = { mod_id = cm setting_id = priority_list field_id = enabled item = 2 value = 1 }
