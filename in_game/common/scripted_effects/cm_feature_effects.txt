@@ -686,6 +686,13 @@ cm_run_auto_build_capital = {
 				cm_try_construct_capital_building = { building_type_text = khan_ordu }
 				cm_try_construct_capital_building = { building_type_text = patrician_hall }
 				cm_try_construct_capital_building = { building_type_text = sacred_council }
+				cm_try_construct_capital_building = { building_type_text = minting_office }
+				cm_try_construct_capital_building = { building_type_text = central_bank }
+				cm_try_construct_capital_building = { building_type_text = art_school }
+				cm_try_construct_capital_building = { building_type_text = sergeantry }
+				cm_try_construct_capital_building = { building_type_text = city_guard }
+				cm_try_construct_capital_building = { building_type_text = temple_militia }
+				cm_try_construct_capital_building = { building_type_text = gymnasium_building }
 			}
 		}
 	}
@@ -693,13 +700,17 @@ cm_run_auto_build_capital = {
 
 # Expects scopes: country, capital_location.
 # Tries to construct a single capital-only building if all conditions pass.
+# An obsolete type builds its current tier, e.g. art_school -> arts_academy. A capital
+# that still has an older tier is left to Auto-Upgrade.
 cm_try_construct_capital_building = {
 	building_type:$building_type_text$ = { save_scope_as = cm_building_type }
+	scope:cm_country = { cm_auto_build_resolve_building_type = yes }
+	scope:cm_capital_location = { save_scope_as = cm_location }
 	if = {
 		limit = {
 			scope:cm_capital_location = { cm_capital_location_can_auto_build = yes }
+			cm_location_has_no_auto_build_chain_predecessor = yes
 		}
-		scope:cm_capital_location = { save_scope_as = cm_location }
 		cm_stage_ungated_candidate = yes
 	}
 }

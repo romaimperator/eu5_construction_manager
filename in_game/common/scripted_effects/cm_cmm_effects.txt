@@ -181,7 +181,7 @@ cm_register_cmf_mod = {
 		mod_id = cm
 		setting_id = auto_build_list
 		tab_id = auto_build
-		item_count = 21
+		item_count = 44
 		is_ordered = 1
 	}
 
@@ -196,7 +196,7 @@ cm_register_cmf_mod = {
 		mod_id = cm
 		setting_id = auto_build_list
 		item = 2
-		value = building_type:minting_office
+		value = building_type:temple
 	}
 
 	cmm_set_list_item_value = {
@@ -330,6 +330,167 @@ cm_register_cmf_mod = {
 		setting_id = auto_build_list
 		item = 21
 		value = building_type:dock
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 22
+		value = building_type:entrepot
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 23
+		value = building_type:trading_hub
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 24
+		value = building_type:customs_house
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 25
+		value = building_type:stock_exchange
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 26
+		value = building_type:clearing_house
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 27
+		value = building_type:theater
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 28
+		value = building_type:opera_house
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 29
+		value = building_type:medical_school
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 30
+		value = building_type:lazaretto
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 31
+		value = building_type:mercury_patio
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 32
+		value = building_type:monastery
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 33
+		value = building_type:orthodox_monastery
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 34
+		value = building_type:miaphysite_monastery
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 35
+		value = building_type:sufi_lodge
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 36
+		value = building_type:madrasa
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 37
+		value = building_type:jesuit_college
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 38
+		value = building_type:caravanserai
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 39
+		value = building_type:caravan_stop
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 40
+		value = building_type:terraces
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 41
+		value = building_type:incamisana
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 42
+		value = building_type:german_river_toll_castle
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 43
+		value = building_type:german_mountain_toll_castle
+	}
+
+	cmm_set_list_item_value = {
+		mod_id = cm
+		setting_id = auto_build_list
+		item = 44
+		value = building_type:coastal_settlements
 	}
 
 	cmm_register_list_bool_field = {
@@ -484,6 +645,138 @@ cm_register_cmf_mod = {
 		setting_id = auto_build_list
 		field_id = min_rgos
 		item = 21
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 22
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 23
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 24
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 25
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 26
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 27
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 28
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 29
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 30
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 32
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 33
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 34
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 35
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 36
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 37
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 38
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 39
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 40
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 41
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 42
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 43
+	}
+	cmm_disable_list_field_for_item = {
+		mod_id = cm
+		setting_id = auto_build_list
+		field_id = min_rgos
+		item = 44
 	}
 	# Auto-Food (auto_food) Tab
 	## Auto-Food RGO Types (auto_food_list) Group

@@ -79,14 +79,38 @@ cm_migrate_priority_list_item = {
 	}
 }
 
+# Pre-registration: Minting Office moved from the Auto-Build list to Auto-Build Capital, and
+# item 2 now holds Temple. In a save whose item 2 still holds Minting Office, clear item 2's
+# stored values and its per-item Min Control default of 0 so registration seeds Temple's
+# defaults, and move it to the end of the order, where new items are added.
+# Scope: country
+cm_migrate_auto_build_list_minting_office = {
+	if = {
+		limit = {
+			has_variable_list = cm__auto_build_list_i2_value
+			is_target_in_variable_list = { name = cm__auto_build_list_i2_value target = building_type:minting_office }
+		}
+		remove_from_variable_map = { name = cmm key = flag:cm__auto_build_list_i2_f1 }
+		remove_from_variable_map = { name = cmm key = flag:cm__auto_build_list_i2_f2 }
+		remove_from_variable_map = { name = cmm key = flag:cm__auto_build_list_i2_f3 }
+		remove_from_variable_map = { name = cmm key = flag:cm__auto_build_list_i2_f4 }
+		remove_from_variable_map = { name = cmm key = flag:cm__auto_build_list_i2_f5 }
+		remove_from_variable_map = { name = cmm_list_field_default_pending key = flag:cm__auto_build_list__min_control_i2 }
+		if = {
+			limit = { is_target_in_variable_list = { name = cmm_list_items_cm__auto_build_list target = flag:cm__auto_build_list_i2 } }
+			remove_list_variable = { name = cmm_list_items_cm__auto_build_list target = flag:cm__auto_build_list_i2 }
+			add_to_variable_list = { name = cmm_list_items_cm__auto_build_list target = flag:cm__auto_build_list_i2 }
+		}
+	}
+}
+
 # Post-registration: apply metric bounds, override default values, and build lookup tables.
 # Scope: country
 cm_cmm_post_registration = {
 	cm_apply_expand_metric_bounds = yes
 
-	# early_council_hall, minting_office, and settlement_building build regardless of control, since they raise control and population.
+	# early_council_hall and settlement_building build regardless of control, since they raise control and population.
 	cmm_set_list_field_default_for_item = { mod_id = cm setting_id = auto_build_list field_id = min_control item = 1 value = 0 }
-	cmm_set_list_field_default_for_item = { mod_id = cm setting_id = auto_build_list field_id = min_control item = 2 value = 0 }
 	cmm_set_list_field_default_for_item = { mod_id = cm setting_id = auto_build_list field_id = min_control item = 3 value = 0 }
 
 	# Auto-expand buildings and RGOs start enabled; auto-build capital builds regardless of construction material prices.

@@ -34,13 +34,14 @@ cm_check_location_has_peasants_available_or_will_be = {
 	0 <= { value = cm_location_peasants_available add = { value = cm_combined_pop_promotion_speed_for_peasants multiply = 12 max = cm_location_peasants_promotion_source_pool } }
 }
 
-# Root is the location. Expects the building type as target and scope country. True when location has enough RGO/lumber levels for this building type: sawmill needs RGO or lumber_mill >= required; windmill/local_smelters need RGO >= required.
+# Root is the location. Expects the building type as target and scope country. True when location has enough RGO/lumber levels for this building type: sawmill needs RGO or lumber_mill >= required; windmill/local_smelters/mercury_patio need RGO >= required.
 # Non-RGO buildings always pass via the fallback.
 cm_auto_build_check_rgo_level_requirement_met = {
 	switch = { trigger = $target$
 		building_type:sawmill = { cm_auto_build_check_rgo_level_requirement_met_sawmill = yes }
 		building_type:windmill = { cm_auto_build_check_rgo_level_requirement_met_windmill = yes }
 		building_type:local_smelters = { cm_auto_build_check_rgo_level_requirement_met_local_smelters = yes }
+		building_type:mercury_patio = { cm_auto_build_check_rgo_level_requirement_met_mercury_patio = yes }
 		fallback = { always = yes }
 	}
 }
@@ -76,6 +77,17 @@ cm_auto_build_check_rgo_level_requirement_met_local_smelters = {
 			raw_material = goods:lead
 		}
 		cm_modifier_rgo_level >= "scope:cm_country.variable_map(cm_min_rgos_by_building_type|building_type:local_smelters)"
+	}
+}
+
+# Root is the location, also expects the scope country
+cm_auto_build_check_rgo_level_requirement_met_mercury_patio = {
+	AND = {
+		OR = {
+			raw_material = goods:silver
+			raw_material = goods:goods_gold
+		}
+		cm_modifier_rgo_level >= "scope:cm_country.variable_map(cm_min_rgos_by_building_type|building_type:mercury_patio)"
 	}
 }
 
