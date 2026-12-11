@@ -778,6 +778,11 @@ cm_register_cmf_mod = {
 		field_id = min_rgos
 		item = 44
 	}
+	# The numeric controls are 120 px wide, so the default 132 px columns only add empty space
+	# that the building names need. CMF resets widths on every registration pass.
+	cmm_set_list_field_width = { mod_id = cm setting_id = auto_build_list field_id = min_control width = 120 }
+	cmm_set_list_field_width = { mod_id = cm setting_id = auto_build_list field_id = min_discount width = 120 }
+	cmm_set_list_field_width = { mod_id = cm setting_id = auto_build_list field_id = min_rgos width = 120 }
 	# Auto-Food (auto_food) Tab
 	## Auto-Food RGO Types (auto_food_list) Group
 	# CMF builds list item identities only on first registration.
