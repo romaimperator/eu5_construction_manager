@@ -47,8 +47,8 @@ WORKSHOP_NO_TRANSLATE_BELOW = "--NO-TRANSLATE-BELOW--"
 WORKSHOP_ITEM_ID_TOKEN = "$item-id$"
 CHANGE_NOTES_VERSION_RE = re.compile(r"^#\s*(v(.+?)(:\s*|\s*))$")
 
-ALLOWED_WORKSHOP_DESCRIPTION_TRANSLATORS = {"deepl", "gemini-3-flash"}
-ALLOWED_WORKSHOP_TITLE_TRANSLATORS = {"deepl", "gemini-3-flash"}
+ALLOWED_WORKSHOP_DESCRIPTION_TRANSLATORS = {"deepl", "gemini-3-flash", "ollama"}
+ALLOWED_WORKSHOP_TITLE_TRANSLATORS = {"deepl", "gemini-3-flash", "ollama"}
 ALLOWED_LOCALIZATION_TRANSLATORS = {"deepl", "gemini-3-flash", "ollama"}
 
 LANGUAGE_CONFIG = {
@@ -110,6 +110,11 @@ LLM_LOC_LENGTH_RATIO = 8
 # The first request also loads the model into memory, which can take minutes for a large model.
 OLLAMA_REQUEST_TIMEOUT = 600
 OLLAMA_RETRY_TEMPERATURE = 0.7
+# Context window in tokens for workshop titles, descriptions and change notes: room for the prompt, a
+# description up to Steam's 8000-byte limit and its translation. Ollama's default can be smaller, and it cuts
+# off a prompt that doesn't fit. Every workshop request uses the same size, since Ollama reloads the model
+# when it changes.
+OLLAMA_WORKSHOP_CONTEXT = 16384
 
 # TranslateGemma's prompt and language codes, from https://ollama.com/library/translategemma.
 TRANSLATEGEMMA_PROMPT = (
@@ -804,38 +809,12 @@ def translate_localization_value_ollama(
 	additional_context=""
 ):
 	"""Translate a single localization value using a local Ollama model."""
-	model = _ollama_settings["model"]
-	if is_translategemma_model(model):
-		# TranslateGemma is trained on one fixed user prompt and takes no system prompt.
-		source_folder_name = _ollama_settings["source_language"]
-		prompt = TRANSLATEGEMMA_PROMPT.format(
-			source_lang=LANGUAGE_DISPLAY_NAMES[source_folder_name],
-			source_code=TRANSLATEGEMMA_LANGUAGE_CODES[source_folder_name],
-			target_lang=target_language,
-			target_code=TRANSLATEGEMMA_LANGUAGE_CODES[target_folder_name],
-			text=masked_text
-		)
-		messages = [{"role": "user", "content": prompt}]
-	else:
-		messages = [
-			{"role": "system", "content": _build_gemini_system_prompt(system_prompt, target_language, additional_context)},
-			{"role": "user", "content": masked_text}
-		]
-	payload = {"model": model, "messages": messages, "stream": False}
-	if _ollama_settings["think"] is not None:
-		payload["think"] = _ollama_settings["think"]
+	payload = _ollama_chat_payload(masked_text, target_language, target_folder_name, system_prompt, additional_context)
 
 	def generate(attempt):
 		# Greedy decoding first; a retry samples so it doesn't repeat the rejected answer.
 		payload["options"] = {"temperature": 0 if attempt == 1 else OLLAMA_RETRY_TEMPERATURE}
-		response = _ollama_post("/api/chat", payload)
-		if response is None:
-			return None
-		text = (response.get("message") or {}).get("content")
-		if not text:
-			print("  [Error] Ollama returned no text.")
-			return None
-		return text
+		return _ollama_chat(payload)
 
 	return translate_localization_value_llm("Ollama", generate, masked_text, placeholders, key, target_folder_name)
 
@@ -1712,7 +1691,65 @@ def prepare_ollama(host, model, source_language):
 	# Thinking makes each value far slower and sometimes leaves the answer empty.
 	if "thinking" in (info.get("capabilities") or []):
 		_ollama_settings["think"] = False
-	print(f"Translating localization with Ollama model '{model}' at {_ollama_settings['host']}.")
+	print(f"Translating with Ollama model '{model}' at {_ollama_settings['host']}.")
+
+def _ollama_chat_payload(text, target_language, target_folder_name, system_prompt, additional_context=""):
+	"""Build an /api/chat request that translates text into target_language with the configured model."""
+	model = _ollama_settings["model"]
+	if is_translategemma_model(model):
+		# TranslateGemma is trained on one fixed user prompt and takes no system prompt.
+		source_folder_name = _ollama_settings["source_language"]
+		prompt = TRANSLATEGEMMA_PROMPT.format(
+			source_lang=LANGUAGE_DISPLAY_NAMES[source_folder_name],
+			source_code=TRANSLATEGEMMA_LANGUAGE_CODES[source_folder_name],
+			target_lang=target_language,
+			target_code=TRANSLATEGEMMA_LANGUAGE_CODES[target_folder_name],
+			text=text
+		)
+		messages = [{"role": "user", "content": prompt}]
+	else:
+		messages = [
+			{"role": "system", "content": _build_gemini_system_prompt(system_prompt, target_language, additional_context)},
+			{"role": "user", "content": text}
+		]
+	payload = {"model": model, "messages": messages, "stream": False}
+	if _ollama_settings["think"] is not None:
+		payload["think"] = _ollama_settings["think"]
+	return payload
+
+def _ollama_chat(payload):
+	"""Send an /api/chat request and return the model's text, or None if the request failed or the answer was empty."""
+	response = _ollama_post("/api/chat", payload)
+	if response is None:
+		return None
+	text = (response.get("message") or {}).get("content")
+	if not text:
+		print("  [Error] Ollama returned no text.")
+		return None
+	return text
+
+def translate_workshop_text_ollama(text, target_language, target_folder_name, system_prompt, additional_context=""):
+	"""Translate a workshop title, description or change notes entry using a local Ollama model."""
+	if text == "":
+		return ""
+	payload = _ollama_chat_payload(text, target_language, target_folder_name, system_prompt, additional_context)
+	payload["options"] = {"temperature": 0, "num_ctx": OLLAMA_WORKSHOP_CONTEXT}
+	return _ollama_chat(payload)
+
+def translate_workshop_title_ollama(text, target_language, target_folder_name, system_prompt, additional_context=""):
+	"""Translate the workshop title using a local Ollama model."""
+	translated_text = translate_workshop_text_ollama(text, target_language, target_folder_name, system_prompt, additional_context)
+	return None if translated_text is None else cleanup_text(translated_text)
+
+def translate_workshop_description_ollama(text, target_language, target_folder_name, system_prompt, additional_context=""):
+	"""Translate the full workshop description or a change notes entry using a local Ollama model."""
+	translated_text = translate_workshop_text_ollama(text, target_language, target_folder_name, system_prompt, additional_context)
+	if not translated_text:
+		return translated_text
+	translated_text = translated_text.strip()
+	if text.endswith("\n"):
+		translated_text += "\n"
+	return translated_text
 
 def translate_workshop_description_gemini(text, target_language, system_prompt, additional_context=""):
 	"""Translate the full workshop description using Gemini."""
@@ -1851,13 +1888,20 @@ def translate_workshop_assets(
 
 		if title:
 			if (cached_title is None or title_changed) and not title_done:
-				provider_label = "gemini-3-flash" if workshop_title_translator == "gemini-3-flash" else "deepl"
-				print(f"{log_prefix}Translating workshop title -> {folder_name} ({provider_label})...")
+				print(f"{log_prefix}Translating workshop title -> {folder_name} ({workshop_title_translator})...")
 				if workshop_title_translator == "gemini-3-flash":
 					target_language = LANGUAGE_DISPLAY_NAMES.get(folder_name, folder_name)
 					translated_title = translate_workshop_title_gemini(
 						title,
 						target_language,
+						gemini_title_system_prompt,
+						gemini_additional_context
+					)
+				elif workshop_title_translator == "ollama":
+					translated_title = translate_workshop_title_ollama(
+						title,
+						LANGUAGE_DISPLAY_NAMES.get(folder_name, folder_name),
+						folder_name,
 						gemini_title_system_prompt,
 						gemini_additional_context
 					)
@@ -1883,13 +1927,20 @@ def translate_workshop_assets(
 		if description is not None:
 			needs_description = (description_changed or cached_description is None) and not description_done
 			if needs_description:
-				provider_label = "gemini-3-flash" if workshop_description_translator == "gemini-3-flash" else "deepl"
-				print(f"{log_prefix}Translating workshop description -> {folder_name} ({provider_label})...")
+				print(f"{log_prefix}Translating workshop description -> {folder_name} ({workshop_description_translator})...")
 				if workshop_description_translator == "gemini-3-flash":
 					target_language = LANGUAGE_DISPLAY_NAMES.get(folder_name, folder_name)
 					translated_description = translate_workshop_description_gemini(
 						description,
 						target_language,
+						gemini_description_system_prompt,
+						gemini_additional_context
+					)
+				elif workshop_description_translator == "ollama":
+					translated_description = translate_workshop_description_ollama(
+						description,
+						LANGUAGE_DISPLAY_NAMES.get(folder_name, folder_name),
+						folder_name,
 						gemini_description_system_prompt,
 						gemini_additional_context
 					)
@@ -1919,13 +1970,20 @@ def translate_workshop_assets(
 			)
 			needs_change_notes = (change_notes_changed or cached_change_notes is None) and not change_notes_done
 			if needs_change_notes:
-				provider_label = "gemini-3-flash" if workshop_description_translator == "gemini-3-flash" else "deepl"
-				print(f"{log_prefix}Translating change notes -> {folder_name} ({provider_label})...")
+				print(f"{log_prefix}Translating change notes -> {folder_name} ({workshop_description_translator})...")
 				if workshop_description_translator == "gemini-3-flash":
 					target_language = LANGUAGE_DISPLAY_NAMES.get(folder_name, folder_name)
 					translated_change_notes = translate_workshop_description_gemini(
 						change_notes,
 						target_language,
+						gemini_description_system_prompt,
+						gemini_additional_context
+					)
+				elif workshop_description_translator == "ollama":
+					translated_change_notes = translate_workshop_description_ollama(
+						change_notes,
+						LANGUAGE_DISPLAY_NAMES.get(folder_name, folder_name),
+						folder_name,
 						gemini_description_system_prompt,
 						gemini_additional_context
 					)
@@ -2040,7 +2098,12 @@ def main():
 		print("Error: workshop_upload_item_id must be a positive integer in config.toml for workshop page translation.")
 		return
 
-	if translate_mod and localization_translator == "ollama":
+	uses_ollama = (
+		(translate_mod and localization_translator == "ollama")
+		or (translate_wp and "ollama" in (workshop_title_translator, workshop_description_translator))
+		or (translate_cn and workshop_description_translator == "ollama")
+	)
+	if uses_ollama:
 		prepare_ollama(ollama_host, ollama_model, source_language)
 
 	targets = build_translation_targets(include_submods, workshop_name)
