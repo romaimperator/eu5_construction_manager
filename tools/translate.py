@@ -9,6 +9,7 @@ import time
 import urllib.request
 import urllib.parse
 import urllib.error
+from collections import Counter
 import deepl
 from dotenv import load_dotenv
 import tomllib
@@ -1763,22 +1764,23 @@ def _ollama_chat(payload):
 		return None
 	return text
 
-def translate_workshop_text_ollama(text, target_language, target_folder_name, system_prompt, additional_context=""):
+def translate_workshop_text_ollama(text, target_language, target_folder_name, system_prompt, additional_context="", attempt=1):
 	"""Translate a workshop title, description or change notes entry using a local Ollama model."""
 	if text == "":
 		return ""
 	payload = _ollama_chat_payload(text, target_language, target_folder_name, system_prompt, additional_context)
-	payload["options"] = {"temperature": 0, "num_ctx": OLLAMA_WORKSHOP_CONTEXT}
+	# Greedy decoding first; a retry samples so it doesn't repeat the rejected answer.
+	payload["options"] = {"temperature": 0 if attempt == 1 else OLLAMA_RETRY_TEMPERATURE, "num_ctx": OLLAMA_WORKSHOP_CONTEXT}
 	return _ollama_chat(payload)
 
-def translate_workshop_title_ollama(text, target_language, target_folder_name, system_prompt, additional_context=""):
+def translate_workshop_title_ollama(text, target_language, target_folder_name, system_prompt, additional_context="", attempt=1):
 	"""Translate the workshop title using a local Ollama model."""
-	translated_text = translate_workshop_text_ollama(text, target_language, target_folder_name, system_prompt, additional_context)
+	translated_text = translate_workshop_text_ollama(text, target_language, target_folder_name, system_prompt, additional_context, attempt)
 	return None if translated_text is None else cleanup_text(translated_text)
 
-def translate_workshop_description_ollama(text, target_language, target_folder_name, system_prompt, additional_context=""):
+def translate_workshop_description_ollama(text, target_language, target_folder_name, system_prompt, additional_context="", attempt=1):
 	"""Translate the full workshop description or a change notes entry using a local Ollama model."""
-	translated_text = translate_workshop_text_ollama(text, target_language, target_folder_name, system_prompt, additional_context)
+	translated_text = translate_workshop_text_ollama(text, target_language, target_folder_name, system_prompt, additional_context, attempt)
 	if not translated_text:
 		return translated_text
 	translated_text = translated_text.strip()
@@ -1810,6 +1812,80 @@ def translate_workshop_description_gemini(text, target_language, system_prompt, 
 	if text.endswith("\n") and not translated_text.endswith("\n"):
 		translated_text += "\n"
 	return translated_text
+
+# Steam BBCode tags, with any argument, e.g. [h1], [/h1], [*] or [url=...].
+BBCODE_TAG_RE = re.compile(
+	r"\[(/?)(h[1-3]|b|i|u|strike|spoiler|noparse|hr|code|url|img|previewyoutube|quote|list|olist|\*|table|tr|th|td)(=[^\]]*)?\]",
+	re.IGNORECASE
+)
+URL_RE = re.compile(r"https?://[A-Za-z0-9\-._~:/?#@!$&'()*+,;=%]+")
+# Gemini and Ollama get this many tries at a workshop text whose answers change its BBCode tags or URLs.
+# DeepL gets one, since it gives the same answer every time.
+WORKSHOP_LLM_MAX_ATTEMPTS = 3
+
+def workshop_markup(text):
+	"""Count the BBCode tags (with their arguments) and the URLs outside tags in a workshop text."""
+	markup = Counter(f"[{m.group(1)}{m.group(2).lower()}{m.group(3) or ''}]" for m in BBCODE_TAG_RE.finditer(text))
+	# Trailing punctuation belongs to the sentence, which a translation may punctuate differently.
+	markup.update(url.rstrip(".,;:!?)'") for url in URL_RE.findall(BBCODE_TAG_RE.sub(" ", text)))
+	return markup
+
+def find_workshop_markup_defect(source_text, translated_text):
+	"""Describe how a translation's BBCode tags and URLs differ from the source's, or return None when they match."""
+	source, translated = workshop_markup(source_text), workshop_markup(translated_text)
+	if source == translated:
+		return None
+	parts = []
+	for label, difference in (("missing", source - translated), ("unexpected", translated - source)):
+		items = sorted(difference.elements())
+		if items:
+			shown = ", ".join(items[:6]) + (f" and {len(items) - 6} more" if len(items) > 6 else "")
+			parts.append(f"{label} {shown}")
+	return "; ".join(parts)
+
+def translate_workshop_text_checked(
+	kind,
+	text,
+	workshop_translator,
+	translator,
+	folder_name,
+	deepl_code,
+	source_lang_deepl,
+	system_prompt,
+	additional_context
+):
+	"""
+	Translate a workshop title, description or change notes entry (kind) with workshop_translator and check that
+	the answer keeps the source's BBCode tags and URLs. Gemini and Ollama answers that change them are retried.
+	Returns the translation, or None when a request failed or every answer changed the markup; the caller then
+	keeps the previous translation, and the next run tries again.
+	"""
+	target_language = LANGUAGE_DISPLAY_NAMES.get(folder_name, folder_name)
+	is_title = kind == "title"
+	max_attempts = WORKSHOP_LLM_MAX_ATTEMPTS if workshop_translator in ("gemini-3-flash", "ollama") else 1
+	for attempt in range(1, max_attempts + 1):
+		if workshop_translator == "gemini-3-flash":
+			translate = translate_workshop_title_gemini if is_title else translate_workshop_description_gemini
+			translated_text = translate(text, target_language, system_prompt, additional_context)
+		elif workshop_translator == "ollama":
+			translate = translate_workshop_title_ollama if is_title else translate_workshop_description_ollama
+			translated_text = translate(text, target_language, folder_name, system_prompt, additional_context, attempt)
+		else:
+			translate = translate_workshop_title if is_title else translate_workshop_description
+			translated_text = translate(translator, text, deepl_code, source_lang_deepl)
+		if translated_text is None:
+			return None
+		defect = find_workshop_markup_defect(text, translated_text)
+		if defect is None:
+			return translated_text
+		print(f"  [WARNING] {folder_name} rejected the {kind} translation on attempt {attempt}/{max_attempts}: {defect}.")
+	if max_attempts > 1:
+		retry_hint = "Run translate.py again to retry."
+	else:
+		setting = "workshop_title_translator" if is_title else "workshop_description_translator"
+		retry_hint = f"DeepL gives the same answer every time; set {setting} to another translator to retry."
+	print(f"  [Error] The {folder_name} {kind} translation changed the BBCode tags or URLs, so the previous one stays. {retry_hint}")
+	return None
 
 def translate_workshop_assets(
 	translator,
@@ -1920,33 +1996,22 @@ def translate_workshop_assets(
 		cached_description = cache_entry.get("description")
 		title_done = cached_title is not None and cache_entry.get("title_signature") == title_signature
 		description_done = cached_description is not None and cache_entry.get("description_signature") == description_signature
+		page_ready = True
 
 		if title:
 			if (cached_title is None or title_changed) and not title_done:
 				print(f"{log_prefix}Translating workshop title -> {folder_name} ({workshop_title_translator})...")
-				if workshop_title_translator == "gemini-3-flash":
-					target_language = LANGUAGE_DISPLAY_NAMES.get(folder_name, folder_name)
-					translated_title = translate_workshop_title_gemini(
-						title,
-						target_language,
-						gemini_title_system_prompt,
-						gemini_additional_context
-					)
-				elif workshop_title_translator == "ollama":
-					translated_title = translate_workshop_title_ollama(
-						title,
-						LANGUAGE_DISPLAY_NAMES.get(folder_name, folder_name),
-						folder_name,
-						gemini_title_system_prompt,
-						gemini_additional_context
-					)
-				else:
-					translated_title = translate_workshop_title(
-						translator,
-						title,
-						deepl_code,
-						source_lang_deepl
-					)
+				translated_title = translate_workshop_text_checked(
+					"title",
+					title,
+					workshop_title_translator,
+					translator,
+					folder_name,
+					deepl_code,
+					source_lang_deepl,
+					gemini_title_system_prompt,
+					gemini_additional_context
+				)
 				if translated_title is not None:
 					cached_title = translated_title
 					cache_entry["title"] = translated_title
@@ -1963,37 +2028,27 @@ def translate_workshop_assets(
 			needs_description = (description_changed or cached_description is None) and not description_done
 			if needs_description:
 				print(f"{log_prefix}Translating workshop description -> {folder_name} ({workshop_description_translator})...")
-				if workshop_description_translator == "gemini-3-flash":
-					target_language = LANGUAGE_DISPLAY_NAMES.get(folder_name, folder_name)
-					translated_description = translate_workshop_description_gemini(
-						description,
-						target_language,
-						gemini_description_system_prompt,
-						gemini_additional_context
-					)
-				elif workshop_description_translator == "ollama":
-					translated_description = translate_workshop_description_ollama(
-						description,
-						LANGUAGE_DISPLAY_NAMES.get(folder_name, folder_name),
-						folder_name,
-						gemini_description_system_prompt,
-						gemini_additional_context
-					)
-				else:
-					translated_description = translate_workshop_description(
-						translator,
-						description,
-						deepl_code,
-						source_lang_deepl
-					)
+				translated_description = translate_workshop_text_checked(
+					"description",
+					description,
+					workshop_description_translator,
+					translator,
+					folder_name,
+					deepl_code,
+					source_lang_deepl,
+					gemini_description_system_prompt,
+					gemini_additional_context
+				)
 				if translated_description is None:
+					# Leave this language's page as it is, but still do its change notes.
 					description_success = False
-					continue
-				cached_description = translated_description
-				cache_entry["description"] = translated_description
-				cache_entry["description_signature"] = description_signature
-				save_hashes(HASHES_PATH, hash_data)
-				cache_changed = True
+					page_ready = False
+				else:
+					cached_description = translated_description
+					cache_entry["description"] = translated_description
+					cache_entry["description_signature"] = description_signature
+					save_hashes(HASHES_PATH, hash_data)
+					cache_changed = True
 			else:
 				print(f"{log_prefix}Workshop description unchanged -> {folder_name}; skipping.")
 
@@ -2006,29 +2061,17 @@ def translate_workshop_assets(
 			needs_change_notes = (change_notes_changed or cached_change_notes is None) and not change_notes_done
 			if needs_change_notes:
 				print(f"{log_prefix}Translating change notes -> {folder_name} ({workshop_description_translator})...")
-				if workshop_description_translator == "gemini-3-flash":
-					target_language = LANGUAGE_DISPLAY_NAMES.get(folder_name, folder_name)
-					translated_change_notes = translate_workshop_description_gemini(
-						change_notes,
-						target_language,
-						gemini_description_system_prompt,
-						gemini_additional_context
-					)
-				elif workshop_description_translator == "ollama":
-					translated_change_notes = translate_workshop_description_ollama(
-						change_notes,
-						LANGUAGE_DISPLAY_NAMES.get(folder_name, folder_name),
-						folder_name,
-						gemini_description_system_prompt,
-						gemini_additional_context
-					)
-				else:
-					translated_change_notes = translate_workshop_description(
-						translator,
-						change_notes,
-						deepl_code,
-						source_lang_deepl
-					)
+				translated_change_notes = translate_workshop_text_checked(
+					"change notes",
+					change_notes,
+					workshop_description_translator,
+					translator,
+					folder_name,
+					deepl_code,
+					source_lang_deepl,
+					gemini_description_system_prompt,
+					gemini_additional_context
+				)
 				if translated_change_notes is not None:
 					cached_change_notes = translated_change_notes
 					cache_entry["change_notes"] = translated_change_notes
@@ -2048,7 +2091,7 @@ def translate_workshop_assets(
 				with open(change_notes_translation_path, "w", encoding="utf-8", newline="\n") as f:
 					f.write(cached_change_notes)
 
-		if translate_pages and (cached_title is not None or cached_description is not None):
+		if translate_pages and page_ready and (cached_title is not None or cached_description is not None):
 			translated_language = LANGUAGE_DISPLAY_NAMES.get(folder_name, folder_name)
 			original_language = LANGUAGE_DISPLAY_NAMES.get(source_language, source_language)
 			output = render_workshop_translation_text(
