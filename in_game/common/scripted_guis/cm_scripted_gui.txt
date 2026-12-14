@@ -44,6 +44,7 @@ cm_check_for_auto_expand_when_upgrading_building = {
 }
 # Called from the construct queue window to approve a building upgrade for the engine-action fire pass.
 # Root = location, scope:cm_old_building_type = obsolete type, scope:cm_new_building_type = upgrade target from GetNextReplacementBuilding, scope:cm_country = player
+# scope:cm_building_type = the same upgrade target, for the market triggers and effects; the GUI sets it, so the effect must not re-save it.
 # scope:cm_cost, scope:cm_income, scope:cm_profit = engine values for the replacement type.
 # scope:cm_profit_drop = the replacement's estimated 6-month profitability change from one more level.
 # scope:cm_can_build = CanUpgradeToBuilding for the replacement type.
@@ -68,7 +69,6 @@ cm_gui_construct_upgrade = {
 					exists = scope:cm_new_building_type
 					scope:cm_can_build = yes
 					cm_country_can_afford_staged_cost = yes
-					scope:cm_new_building_type = { save_temporary_scope_as = cm_building_type }
 					cm_market_has_construction_goods_for_building = yes
 					# Auto-expand's obsolete upgrades are gated on the replacement's engine values;
 					# upgrade-all entries are not marked gated and skip the metric, risk and output checks.
@@ -93,7 +93,6 @@ cm_gui_construct_upgrade = {
 						}
 						change_variable = { name = cm_q_planned_spend add = scope:cm_cost }
 					}
-					scope:cm_new_building_type = { save_temporary_scope_as = cm_building_type }
 					cm_commit_market_demand = yes
 					if = {
 						limit = { is_target_in_variable_list = { name = cm_q_upgrade_gated_types target = scope:cm_old_building_type } }
