@@ -1448,7 +1448,8 @@ def render_workshop_translation_text(
 	output = template
 	for token, value in replacements.items():
 		output = output.replace(token, value)
-	return output
+	# The description keeps its own final newline, so a template ending in a newline would leave a blank last line.
+	return output.rstrip("\n") + "\n"
 
 def translate_workshop_title(translator, title, deepl_code, source_lang_deepl):
 	"""Translate the workshop title using DeepL."""
@@ -1504,14 +1505,48 @@ def translate_workshop_description(translator, text, deepl_code, source_lang_dee
 		print(f"  [Error] Failed to translate workshop description to {deepl_code}: {e}")
 		return None
 
+# Glossary text per target language display name, from config.toml's translation_glossary_<language> keys; set in main().
+_translation_glossaries = {}
+
+GLOSSARY_CONFIG_PREFIX = "translation_glossary_"
+
+def load_translation_glossaries(config_path):
+	"""
+	Read the optional translation_glossary_<language folder> strings from config.toml.
+	Returns them keyed by the language's display name, the form the prompt builders receive.
+	"""
+	try:
+		with open(config_path, "rb") as f:
+			data = tomllib.load(f)
+	except Exception:
+		# load_config already reported an unreadable config.
+		return {}
+	glossaries = {}
+	for key, value in data.items():
+		if not key.startswith(GLOSSARY_CONFIG_PREFIX):
+			continue
+		folder_name = key[len(GLOSSARY_CONFIG_PREFIX):]
+		if folder_name not in LANGUAGE_DISPLAY_NAMES:
+			print(f"Warning: {key} in config.toml names an unknown language folder '{folder_name}'; ignoring it.")
+			continue
+		if not isinstance(value, str):
+			print(f"Warning: {key} in config.toml must be a string; ignoring it.")
+			continue
+		if value.strip():
+			glossaries[LANGUAGE_DISPLAY_NAMES[folder_name]] = value.strip()
+	return glossaries
+
 def _build_gemini_system_prompt(template, target_language, additional_context=""):
-	"""Fill the {target_language} placeholder in the system prompt and append additional context."""
+	"""Fill the {target_language} placeholder in the system prompt and append additional context and the target language's glossary."""
 	try:
 		prompt = template.format(target_language=target_language)
 	except Exception:
 		prompt = template
 	if additional_context:
 		prompt += "\n\nAdditional context: " + additional_context
+	glossary = _translation_glossaries.get(target_language)
+	if glossary:
+		prompt += f"\n\nGlossary: use these {target_language} terms for the mod's features and the game's concepts: " + glossary
 	return prompt
 
 class TranslationStopped(Exception):
@@ -2075,6 +2110,7 @@ def main():
 	if not source_language:
 		return
 	_gemini_pacing["interval"] = gemini_request_interval
+	_translation_glossaries.update(load_translation_glossaries(CONFIG_PATH))
 
 	source_lang_id = LANGUAGE_CONFIG[source_language]["loc_id"]
 	source_lang_deepl = LANGUAGE_CONFIG[source_language]["deepl"]
