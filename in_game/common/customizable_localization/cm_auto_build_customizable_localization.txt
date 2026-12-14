@@ -1,0 +1,53 @@
+﻿# Labels for the Auto-Build rows whose building has newer tiers. A row names the tier it builds now:
+# var:cm_auto_build_tier_i<item> holds that tier once the row's own building is obsolete (set by
+# cm_auto_build_list_update_visibility_item), and is absent while the row's own building is current.
+# A tier missing from these lists, such as one added by another mod, keeps the row's icon with the tier's name.
+# Root: the player country.
+
+cm_auto_build_row_label_i1 = {
+	type = country
+	text = {
+		trigger = { var:cm_auto_build_tier_i1 ?= building_type:council_hall }
+		localization_key = cm_auto_build_tier_label_council_hall
+	}
+	text = {
+		trigger = { var:cm_auto_build_tier_i1 ?= building_type:modern_council_hall }
+		localization_key = cm_auto_build_tier_label_modern_council_hall
+	}
+	text = {
+		trigger = { has_variable = cm_auto_build_tier_i1 }
+		localization_key = cm_auto_build_tier_label_other_i1
+	}
+	text = {
+		fallback = yes
+		localization_key = cm_auto_build_tier_label_early_council_hall
+	}
+}
+
+cm_auto_build_row_label_i21 = {
+	type = country
+	text = {
+		trigger = { var:cm_auto_build_tier_i21 ?= building_type:dry_dock }
+		localization_key = cm_auto_build_tier_label_dry_dock
+	}
+	text = {
+		trigger = { var:cm_auto_build_tier_i21 ?= building_type:shipyard }
+		localization_key = cm_auto_build_tier_label_shipyard
+	}
+	text = {
+		trigger = { var:cm_auto_build_tier_i21 ?= building_type:grand_shipyard }
+		localization_key = cm_auto_build_tier_label_grand_shipyard
+	}
+	text = {
+		trigger = { var:cm_auto_build_tier_i21 ?= building_type:naval_base }
+		localization_key = cm_auto_build_tier_label_naval_base
+	}
+	text = {
+		trigger = { has_variable = cm_auto_build_tier_i21 }
+		localization_key = cm_auto_build_tier_label_other_i21
+	}
+	text = {
+		fallback = yes
+		localization_key = cm_auto_build_tier_label_dock
+	}
+}

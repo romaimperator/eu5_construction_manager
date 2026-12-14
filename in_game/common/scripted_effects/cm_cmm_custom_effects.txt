@@ -605,7 +605,7 @@ cm_auto_build_list_update_visibility_item = {
 	}
 
 	# Accept $setting$ param from cmm_for_each_list_item, unused here. The tier variable is read
-	# only by the row's label.
+	# only by the row's label, in cm_auto_build_customizable_localization.txt.
 	if = {
 		limit = { always = no }
 		cmf_suppress = { v = $setting$_$i$ }
