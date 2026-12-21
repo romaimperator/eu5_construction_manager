@@ -7,9 +7,9 @@
 }
 
 cm_location_total_building_levels = {
-	value = total_building_levels
+	value = cm_get_building_levels_toward_limit
 	divide = {
-		value = modifier:free_building_levels
+		value = cm_get_supported_building_levels
 		min = 0.01
 	}
 }

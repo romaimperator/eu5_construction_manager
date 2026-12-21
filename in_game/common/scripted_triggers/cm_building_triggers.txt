@@ -63,7 +63,7 @@ cm_is_building_not_max_level_and_not_obsolete_or_is_building_type_upgradeable_an
 	}
 }
 
-# Root is the location. Effective cap is free_building_levels plus the owner's cm_allowed_building_overbuild_levels, default 0.
+# Root is the location. Effective cap is cm_get_supported_building_levels plus the owner's cm_allowed_building_overbuild_levels, default 0.
 cm_is_location_under_building_limit = {
 	0 < { value = cm_get_remaining_free_building_levels_allowed ceiling = yes }
 }

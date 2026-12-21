@@ -26,17 +26,41 @@ cm_town_rights_grant_min_required = {
 	add = cm_grant_town_rights_cost
 }
 
+# Root is the location. Supported building levels as vanilla computes them: the location's
+# free_building_levels multiplied by the owner's global_free_building_levels_modifier
+# (the age bonus: +25% Reformation, +50% Absolutism, +100% Revolutions).
+cm_get_supported_building_levels = {
+	value = modifier:free_building_levels
+	if = {
+		limit = {
+			owner ?= { modifier:global_free_building_levels_modifier != 0 }
+		}
+		multiply = {
+			value = 1
+			add = owner.modifier:global_free_building_levels_modifier
+			min = 0
+		}
+	}
+}
+
+# Root is the location. Building levels that count toward the supported building levels:
+# built levels plus levels under construction, as vanilla's "Total Building Levels" counts them.
+cm_get_building_levels_toward_limit = {
+	value = total_building_levels
+	add = cm_get_buildings_under_construction
+}
+
 # Root is the location.
 cm_get_remaining_free_building_levels_allowed = {
-	value = modifier:free_building_levels
-  owner = { add = cm_get_allowed_building_overbuild_levels }
-	subtract = total_building_levels
+	value = cm_get_supported_building_levels
+	owner = { add = cm_get_allowed_building_overbuild_levels }
+	subtract = cm_get_building_levels_toward_limit
 }
 
 # Root is the location
 cm_get_available_building_levels = {
-  value = modifier:free_building_levels
-  subtract = total_building_levels
+	value = cm_get_supported_building_levels
+	subtract = cm_get_building_levels_toward_limit
 }
 
 # Location-wide unemployed pops of the building type's pop type. Root is the location, expects scope:cm_building_type.
